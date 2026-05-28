@@ -1,0 +1,25 @@
+services:
+  dev:
+    # environment:
+    #   CODESPACES: ${CODESPACES:-false}
+    #   MAKE_TESTS_ON_START: ${MAKE_TESTS_ON_START:-false}
+    command: |
+      bash -c '
+      make vegito-docker-sock
+      until docker info; do
+        echo "Waiting for Docker to be ready..."
+        sleep 1
+      done
+      if [ "$${CODESPACES:-false}" = "true" ] ; then
+        echo "Detected '$${CODESPACE_NAME}' Codespaces environment."
+        make devcontainer-codespaces
+        make vegito-docker-buildx-setup-github-codespaces
+      elif [ "$${MAKE_DEV_ON_START:-false}" = "true" ] ; then
+        make devcontainer
+      fi
+      if [ "$${MAKE_TESTS_ON_START:-false}" = "true" ] ; then
+        make application-mobile-wait-for-boot
+        make functional-tests
+      fi
+      sleep infinity
+      '

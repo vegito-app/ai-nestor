@@ -2,7 +2,7 @@ VEGITO_PROJECT_NAME := vegito-nestor
 GIT_HEAD_VERSION ?= $(shell git describe --tags --abbrev=7 --match "v*" 2>/dev/null)
 
 COMPOSE_PROJECT_NAME ?= $(VEGITO_PROJECT_NAME)-$(VEGITO_PROJECT_USER)
-# LOCAL_DOCKER_BUILDX_CI_BUILD_GROUPS := # applications
+
 ifdef VERSION
 LOCAL_VERSION := $(VERSION)
 endif
@@ -19,66 +19,60 @@ VEGITO_DOCKER_REGISTRIES ?= dockerhub
 
 LOCAL_DOCKER_BUILDX_BAKE ?= \
   docker buildx bake \
-  -f $(LOCAL_NESTOR_DIR)/docker-bake.hcl \
-  -f $(LOCAL_DIR)/docker/docker-bake.hcl \
-  -f $(LOCAL_DIR)/docker-bake.hcl \
+  -f $(VEGITO_NESTOR_DIR)/docker-bake.hcl
   
 VEGITO_DOCKER_BUILDX_BAKE = $(LOCAL_DOCKER_BUILDX_BAKE)
 
 LOCAL_DOCKER_COMPOSE ?= docker compose \
     -f $(CURDIR)/docker-compose.yml \
-    -f $(VEGITO_EXAMPLE_APPLICATION_DIR)/docker-compose.yml \
-  	-f $(CURDIR)/trivy/docker-compose.yml \
-    -f $(CURDIR)/.docker-compose-services-override.yml \
-    -f $(CURDIR)/.docker-compose-networks-override.yml \
-    -f $(CURDIR)/.docker-compose-gpu-override.yml
+#     -f $(VEGITO_EXAMPLE_APPLICATION_DIR)/docker-compose.yml \
+#   	-f $(CURDIR)/trivy/docker-compose.yml \
+#     -f $(CURDIR)/.docker-compose-services-override.yml \
+#     -f $(CURDIR)/.docker-compose-networks-override.yml \
+#     -f $(CURDIR)/.docker-compose-gpu-override.yml
 
 LOCAL_ANDROID_DOCKER_COMPOSE_SERVICES ?= \
   studio
 
 LOCAL_DOCKER_COMPOSE_SERVICES ?= \
-  firebase-emulators \
-  vault-dev \
-  robotframework \
-  trivy
+  nestor \
+#   firebase-emulators \
+#   vault-dev \
+#   robotframework \
+#   trivy
 #   clarinet-devnet \
 
-LOCAL_DOCKER_BUILDX_BUILD_GROUPS ?= \
-  tools \
-  runners \
-  builders \
-  services \
-  applications
-#   dockerhub \
+# LOCAL_DOCKER_BUILDX_BUILD_GROUPS ?= \
+#   tools \
+#   runners \
+#   builders \
+#   services \
+#   applications
+# #   dockerhub \
 
-LOCAL_TRIVY_IMAGE_SCAN_INPUT_IMAGE ?= $(VEGITO_LOCAL_PUBLIC_IMAGES_BASE_NAME):example-application-$(VERSION)
+# LOCAL_TRIVY_IMAGE_SCAN_INPUT_IMAGE ?= $(VEGITO_LOCAL_PUBLIC_IMAGES_BASE_NAME):example-application-$(VERSION)
 
 # Use docker.io as the default registry for local public images, but allow overriding it if needed.
 # Remove after gcr is back in shape and can be used as the default registry for local public images.
-VEGITO_LOCAL_PUBLIC_IMAGES_BASE_NAME ?= docker.io/dbndev/vegito-local-public
+# VEGITO_LOCAL_PUBLIC_IMAGES_BASE_NAME ?= docker.io/dbndev/vegito-local-public
 
 VEGITO_DOCKER_BUILDX_BAKE ?= $(LOCAL_DOCKER_BUILDX_BAKE)
 
 -include local.mk
--include gcloud.mk
--include android.mk
--include git.mk
--include nodejs.mk
+# -include gcloud.mk
+# -include android.mk
+# -include git.mk
+# -include nodejs.mk
 -include go.mk
 
 LOCAL_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES ?= \
-  android-studio \
-  firebase-emulators \
-  vault-dev \
-  robotframework \
-  $(VEGITO_DOCKER_COMPOSE_SERVICES:%=vegito-%)
-#   $(LOCAL_ANDROID_DOCKER_COMPOSE_SERVICES:%=android-%) \
+  nestor
 
 
 -include .devcontainer/devcontainer.mk
 
-node-modules: local-node-modules
-.PHONY: node-modules
+# node-modules: local-node-modules
+# .PHONY: node-modules
 
 dotenv: local-dotenv
 .PHONY: dotenv
@@ -140,29 +134,9 @@ local-android-containers-rm
 
 dev-ci: \
 images-pull \
-local-containers-up-ci \
-example-application-backend-container-up-ci \
-example-application-mobile-container-up-ci
+local-containers-up-ci
 	@echo "🟢 Development environment is up and running in CI mode."
 .PHONY: dev-ci
-
-application-mobile-image-extract-android-artifacts: \
-example-application-mobile-image-pull \
-example-application-mobile-extract-android-artifacts
-	@echo "✅ Extracted Android release artifacts successfully."
-.PHONY: application-mobile-image-extract-android-artifacts
-
-application-mobile-wait-for-boot: example-application-mobile-wait-for-boot
-	@echo "✅ Booted mobile application successfully."
-.PHONY: application-mobile-wait-for-boot
-
-application-mobile-screenshot: example-application-mobile-screenshot
-	@echo "✅ Captured mobile application screenshot successfully."
-.PHONY: application-mobile-screenshot
-
-application-mobile-dump: example-application-mobile-dump
-	@echo "✅ Dumped mobile application successfully."
-.PHONY: application-mobile-dump
 
 dev-ci-rm: \
 local-dev-container-image-pull \
