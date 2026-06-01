@@ -4,7 +4,7 @@ export VEGITO_NESTOR_IMAGE_VERSION ?= $(VEGITO_NESTOR_IMAGES_BASE_NAME):nestor-$
 export VEGITO_NESTOR_IMAGE_LATEST ?= $(VEGITO_NESTOR_IMAGES_BASE_NAME):nestor-latest
 
 vegito-nestor-container-up: vegito-nestor-container-rm
-	@$(VEGITO_NESTOR_DIR)/docker-compose-up.sh
+	@$(VEGITO_NESTOR_DIR)/nestor/docker-compose-up.sh
 	@$(LOCAL_DOCKER_COMPOSE) logs nestor
 	@echo
 	@echo Started Androïd studio display: 

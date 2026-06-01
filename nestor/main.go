@@ -25,6 +25,10 @@ func main() {
 		if !scanner.Scan() {
 			return
 		}
+		if err := scanner.Err(); err != nil {
+			fmt.Printf("error reading input: %v\n", err)
+			return
+		}
 
 		line := strings.TrimSpace(scanner.Text())
 
