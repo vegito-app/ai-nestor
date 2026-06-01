@@ -43,10 +43,10 @@ RUN usermod -l ${non_root_user} ${USER} \
 USER ${non_root_user}
 ENV USER=${non_root_user}
 
-COPY --chown=${uid}:${gid} ./entrypoint.sh /usr/local/bin/nestor-entrypoint.sh
+COPY --chown=${uid}:${gid} ./container-entrypoint.sh /usr/local/bin/nestor-entrypoint.sh
 RUN chmod +x /usr/local/bin/nestor-entrypoint.sh 
 
-COPY --chown=${uid}:${gid} ./agent-start.sh /usr/local/bin/nestor-agent-start.sh
+COPY --chown=${uid}:${gid} ./container-agent-start.sh /usr/local/bin/nestor-agent-start.sh
 RUN chmod +x /usr/local/bin/nestor-agent-start.sh
 
 COPY --chown=${uid}:${gid} ./container-install.sh /usr/local/bin/nestor-container-install.sh
