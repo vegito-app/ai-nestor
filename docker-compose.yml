@@ -31,6 +31,7 @@ services:
       LOCAL_WORKSPACE: ${PWD}
       DOCKER_HOST: "unix:///run/user/1000/docker.sock"
       VEGITO_NESTOR_OLLAMA: ollama
+      AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
     runtime: nvidia
     devices:
       - /dev/nvidia0
@@ -51,6 +52,7 @@ services:
       # Shared volumes for Ollama models and cache
       - ${AI_WORKSPACES:-/workspaces/ai}:/workspaces/ai:rw
     privileged: true
+    command: sleep infinity
 
     networks:
       ai-nestor:
