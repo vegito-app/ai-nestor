@@ -23,7 +23,7 @@ services:
       # Docker socket for external Docker control
       - /var/run/docker.sock:/var/run/docker.sock
   nestor:
-    image: ${VEGITO_NESTOR_IMAGE_VERSION:-${VEGITO_PUBLIC_IMAGES_BASE_NAME}:nestor-latest}
+    image: ${VEGITO_NESTOR_IMAGE_VERSION:-${VEGITO_NESTOR_IMAGES_BASE_NAME}:nestor-latest}
     environment:
       VEGITO_DOCKER_DEBIAN_DESKTOP_X_GPU_MODE: wayland
       NVIDIA_DRIVER_CAPABILITIES: all
@@ -47,7 +47,7 @@ services:
     volumes:
       # - /dev:/dev
       # - /lib/modules:/lib/modules
-      # - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
+      - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
       # Shared volumes for Ollama models and cache
       - ${AI_WORKSPACES:-/workspaces/ai}:/workspaces/ai:rw
     privileged: true

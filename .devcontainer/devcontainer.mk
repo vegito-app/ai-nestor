@@ -48,10 +48,51 @@ LOCAL_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES ?= $(LOCAL_DOCKER_COMPOSE_SERVICES)
 
 # gcloud-auth-serviceaccount-activate \
 
+local-container-config-show:
+	@echo "📦 Showing container configuration..."
+	$(LOCAL_DOCKER_COMPOSE_VSCODE) config
+.PHONY: local-container-config-show
+
+$(LOCAL_DOCKER_COMPOSE_SERVICES):
+	@echo "⬆︎ Bringing up container for $(@:%=%)..."
+	@$(MAKE) $(@:%=vegito-%-container-up)
+.PHONY: $(LOCAL_DOCKER_COMPOSE_SERVICES)
+
+$(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-rm): 
+	@echo "🗑️  Removing container for $(@:vegito-%-container-rm=%)..."
+	@$(MAKE) $(@:%-rm=%-stop)
+	@$(LOCAL_DOCKER_COMPOSE) rm -f $(@:vegito-%-container-rm=%)
+.PHONY: $(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-rm)
+
+$(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-start):
+	@echo "▶️ Starting $(@:vegito-%-container-start=%)..."
+	@-$(LOCAL_DOCKER_COMPOSE) start $(@:vegito-%-container-start=%) 2>/dev/null
+.PHONY: $(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-start)
+
+$(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-stop):
+	@echo "🛑 Stopping $(@:vegito-%-container-stop=%)..."
+	@-$(LOCAL_DOCKER_COMPOSE) stop $(@:vegito-%-container-stop=%) 2>/dev/null
+.PHONY: $(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-stop)
+
+$(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-logs):
+	@echo "🗒️ Showing logs for $(@:vegito-%-container-logs=%)..."
+	@$(LOCAL_DOCKER_COMPOSE) logs $(@:vegito-%-container-logs=%)
+.PHONY: $(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-logs)
+
+$(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-logs-f):
+	@echo "📝 Following logs for $(@:vegito-%-container-logs-f=%)..."
+	@$(LOCAL_DOCKER_COMPOSE) logs --follow $(@:vegito-%-container-logs-f=%)
+.PHONY: $(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-logs-f)
+
+$(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-sh):
+	@echo "💻 Opening bash shell for $(@:vegito-%-container-sh=%)..."
+	@$(LOCAL_DOCKER_COMPOSE) exec $(@:vegito-%-container-sh=%) bash
+.PHONY: $(LOCAL_DOCKER_COMPOSE_SERVICES:%=vegito-%-container-sh)
+
 $(LOCAL_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES:%=devcontainer-vscode-%): \
 vegito-docker-login
 	@echo "🟢 Starting $(@:devcontainer-vscode-%=%) for vscode-server ..."
-	@LOCAL_DOCKER_COMPOSE="$(LOCAL_DOCKER_COMPOSE_VSCODE)" \
+	LOCAL_DOCKER_COMPOSE="$(LOCAL_DOCKER_COMPOSE_VSCODE)" \
 	  $(MAKE) local-container-config-show $(@:devcontainer-vscode-%=%)
 	@echo "🟢 $(@:devcontainer-vscode-%=%) for vscode-server is up and running."
 .PHONY: $(LOCAL_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES:%=devcontainer-vscode-%)
