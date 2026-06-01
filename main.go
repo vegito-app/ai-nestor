@@ -5,26 +5,18 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"strings"
 )
 
-type ToolCall struct {
-	Tool string            `json:"tool"`
-	Args map[string]string `json:"args"`
-}
-
-func runCmd(cmd string) (string, error) {
-	c := exec.Command("/bin/bash", "-lc", cmd)
-	out, err := c.CombinedOutput()
-	return string(out), err
-}
-
 func main() {
-	fmt.Println("Nestor demo agent")
-	fmt.Println("Entrez un JSON du type:")
+	fmt.Println("Nestor v0.3")
 	fmt.Println(`{"tool":"run_cmd","args":{"cmd":"pwd"}}`)
 
+	fmt.Println("Available tools:")
+
+	for name := range registry {
+		fmt.Println(" -", name)
+	}
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
@@ -47,15 +39,18 @@ func main() {
 			continue
 		}
 
-		switch call.Tool {
-		case "run_cmd":
-			result, err := runCmd(call.Args["cmd"])
-			if err != nil {
-				fmt.Printf("error: %v\n", err)
-			}
-			fmt.Println(result)
-		default:
+		tool, ok := registry[call.Tool]
+		if !ok {
 			fmt.Printf("unknown tool: %s\n", call.Tool)
+			continue
 		}
+
+		result, err := tool.Run(call.Args)
+		if err != nil {
+			fmt.Printf("error: %v\n", err)
+			continue
+		}
+
+		fmt.Println(result)
 	}
 }
