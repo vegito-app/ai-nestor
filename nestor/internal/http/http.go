@@ -18,5 +18,5 @@ func StartAPI() error {
 		fmt.Fprintln(w, "Nestor API")
 	})
 
-	return nestorhttp.ListenAndServe(":8080", mux)
+	return nestorhttp.ListenAndServe(":9090", mux)
 }

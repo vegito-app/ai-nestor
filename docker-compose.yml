@@ -15,8 +15,21 @@ services:
       dev:
         aliases:
           - devcontainer
-    entrypoint: /bin/bash
-    command: -c 'sleep infinity'
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:2375/_ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    command: |
+      socat TCP-LISTEN:2375,fork UNIX-CONNECT:/var/run/docker.sock &
+      bg_pids+=("$!")
+      # Wait for the background process to be ready
+      while ! nc -z localhost 2375; do
+        echo "⏳ Waiting for Docker to be ready..."
+        sleep 1
+      done
+      sleep infinity
+
     working_dir: ${PWD}
     volumes:
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
@@ -30,6 +43,7 @@ services:
       NVIDIA_VISIBLE_DEVICES: all
       LOCAL_WORKSPACE: ${PWD}
       DOCKER_HOST: "unix:///run/user/1000/docker.sock"
+      ROOT_DOCKER_HOST: "unix:///var/run/docker.sock"
       VEGITO_NESTOR_OLLAMA: ollama
       AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
     runtime: nvidia
@@ -52,7 +66,6 @@ services:
       # Shared volumes for Ollama models and cache
       - ${AI_WORKSPACES:-/workspaces/ai}:/workspaces/ai:rw
     privileged: true
-    command: sleep infinity
 
     networks:
       ai-nestor:
