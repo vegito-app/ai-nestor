@@ -53,12 +53,16 @@ func NewOllamaClientFromEnv() *OllamaClient {
 }
 
 func (c *OllamaClient) Chat(ctx context.Context, messages []Message) (string, error) {
+	fmt.Printf(
+		"OLLAMA model=%s messages=%d\n",
+		c.Model,
+		len(messages),
+	)
 	payload := ollamaChatRequest{
 		Model:    c.Model,
 		Messages: messages,
 		Stream:   false,
 	}
-
 	body, err := json.Marshal(payload)
 	if err != nil {
 		return "", err

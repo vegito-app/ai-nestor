@@ -11,8 +11,10 @@ type Loop struct {
 	counter          int
 	stop             func()
 	tasks            chan Task
+	tools            *Tools
 	runningTasks     map[string]Task
 	runningTasksLock sync.RWMutex
+	completedTasks   map[string]Task
 }
 
 func NewLoop(ctx context.Context, tools *Tools) *Loop {
@@ -27,6 +29,7 @@ func NewLoop(ctx context.Context, tools *Tools) *Loop {
 		tasks:            make(chan Task),
 		runningTasks:     make(map[string]Task),
 		runningTasksLock: sync.RWMutex{},
+		tools:            tools,
 	}
 	go func() {
 		defer close(loopExited)
@@ -114,7 +117,7 @@ func (l *Loop) ListTasks() []Task {
 
 func (l *Loop) ToolNames() []string {
 	// Implementation for returning tool names
-	return []string{}
+	return l.tools.Names()
 }
 
 func (l *Loop) GetRunningTasks() []Task {

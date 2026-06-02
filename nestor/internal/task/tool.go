@@ -11,6 +11,14 @@ type Tools struct {
 	tools map[string]Tool
 }
 
+func (t Tools) Names() []string {
+	names := make([]string, 0, len(t.tools))
+	for name := range t.tools {
+		names = append(names, name)
+	}
+	return names
+}
+
 func NewToolRegistry(toolSets ...[]Tool) (*Tools, error) {
 	r := Tools{
 		tools: make(map[string]Tool),
