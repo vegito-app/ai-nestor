@@ -4,11 +4,12 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
 type Loop struct {
-	counter          int
+	counter          atomic.Uint64
 	stop             func()
 	tasks            chan Task
 	tools            *Tools
@@ -21,7 +22,6 @@ func NewLoop(ctx context.Context, tools *Tools) *Loop {
 	loopExited := make(chan struct{})
 	ctx, cancel := context.WithCancel(ctx)
 	t := &Loop{
-		counter: 0,
 		stop: func() {
 			cancel()
 			<-loopExited
@@ -95,7 +95,7 @@ func (l *Loop) RunTask(name string, args map[string]string) (string, error) {
 }
 
 func (l *Loop) SubmitTask(goal string) (ID, error) {
-	id := ID(fmt.Sprintf("task-%d", l.counter))
+	id := ID(fmt.Sprintf("task-%d", l.counter.Load()))
 	task := Task{
 		ID:        id,
 		Goal:      goal,
@@ -104,13 +104,17 @@ func (l *Loop) SubmitTask(goal string) (ID, error) {
 		UpdatedAt: time.Now(),
 	}
 	l.tasks <- task
-	l.counter++
+	l.counter.Add(1)
 
 	return id, nil
 }
 func (l *Loop) GetTask(id string) (Task, error) {
 	l.runningTasksLock.RLock()
 	defer l.runningTasksLock.RUnlock()
+
+	if t, exists := l.runningTasks[id]; exists {
+		return t, nil
+	}
 
 	if t, exists := l.completedTasks[id]; exists {
 		return t, nil
@@ -123,12 +127,15 @@ func (l *Loop) ListTasks() []Task {
 	defer l.runningTasksLock.RUnlock()
 
 	tasks := make([]Task, 0, len(l.runningTasks)+len(l.completedTasks))
+
 	for _, t := range l.runningTasks {
 		tasks = append(tasks, t)
 	}
+
 	for _, t := range l.completedTasks {
 		tasks = append(tasks, t)
 	}
+
 	return tasks
 }
 
