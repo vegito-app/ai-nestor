@@ -6,76 +6,112 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/vegito-app/ai-nestor/nestor/internal/task"
 )
 
-func init() {
-	addTool(ToolFunc{"run_cmd", func(args map[string]string) (string, error) {
-		return runCmd(args["cmd"])
-	}})
+var osTools = []task.Tool{
+	ToolFunc{
+		name: "run_cmd",
+		run: func(args map[string]string) (string, error) {
+			return runCmd(args["cmd"])
+		},
+	},
+	ToolFunc{
+		name: "read_file",
+		run: func(args map[string]string) (string, error) {
+			return readFile(args["path"])
+		},
+	},
+	ToolFunc{
+		name: "write_file",
+		run: func(args map[string]string) (string, error) {
+			return "ok", writeFile(args["path"], args["content"])
+		},
+	},
+	ToolFunc{
+		name: "append_file",
+		run: func(args map[string]string) (string, error) {
+			return "ok", appendFile(args["path"], args["content"])
+		},
+	},
+	ToolFunc{
+		name: "list_dir",
+		run: func(args map[string]string) (string, error) {
+			return listDir(args["path"])
+		},
+	},
+	ToolFunc{
+		name: "pwd",
+		run: func(args map[string]string) (string, error) {
+			return pwd()
+		},
+	},
+	ToolFunc{
+		name: "file_info",
+		run: func(args map[string]string) (string, error) {
+			return fileInfo(args["path"])
+		},
+	},
+	ToolFunc{
+		name: "abs_path",
+		run: func(args map[string]string) (string, error) {
+			return absPath(args["path"])
+		},
+	},
+	ToolFunc{
+		name: "mkdir",
+		run: func(args map[string]string) (string, error) {
+			return "ok", os.MkdirAll(args["path"], 0755)
+		},
+	},
+	ToolFunc{
+		name: "rm",
+		run: func(args map[string]string) (string, error) {
+			return "ok", os.RemoveAll(args["path"])
+		},
+	},
+	ToolFunc{
+		name: "mv",
+		run: func(args map[string]string) (string, error) {
+			return "ok", os.Rename(args["src"], args["dst"])
+		},
+	},
+	ToolFunc{
+		name: "cp",
+		run: func(args map[string]string) (string, error) {
+			data, err := os.ReadFile(args["src"])
+			if err != nil {
+				return "", err
+			}
 
-	addTool(ToolFunc{"read_file", func(args map[string]string) (string, error) {
-		return readFile(args["path"])
-	}})
-
-	addTool(ToolFunc{"write_file", func(args map[string]string) (string, error) {
-		return "ok", writeFile(args["path"], args["content"])
-	}})
-
-	addTool(ToolFunc{"append_file", func(args map[string]string) (string, error) {
-		return "ok", appendFile(args["path"], args["content"])
-	}})
-
-	addTool(ToolFunc{"list_dir", func(args map[string]string) (string, error) {
-		return listDir(args["path"])
-	}})
-
-	addTool(ToolFunc{"pwd", func(args map[string]string) (string, error) {
-		return pwd()
-	}})
-
-	addTool(ToolFunc{"file_info", func(args map[string]string) (string, error) {
-		return fileInfo(args["path"])
-	}})
-
-	addTool(ToolFunc{"abs_path", func(args map[string]string) (string, error) {
-		return absPath(args["path"])
-	}})
-	addTool(ToolFunc{"mkdir", func(args map[string]string) (string, error) {
-		return "ok", os.MkdirAll(args["path"], 0755)
-	}})
-	addTool(ToolFunc{"rm", func(args map[string]string) (string, error) {
-		return "ok", os.RemoveAll(args["path"])
-	}})
-	addTool(ToolFunc{"mv", func(args map[string]string) (string, error) {
-		return "ok", os.Rename(args["src"], args["dst"])
-	}})
-	addTool(ToolFunc{"cp", func(args map[string]string) (string, error) {
-		data, err := os.ReadFile(args["src"])
-		if err != nil {
-			return "", err
-		}
-
-		return "ok", os.WriteFile(
-			args["dst"],
-			data,
-			0644,
-		)
-	}})
-	addTool(ToolFunc{"grep", func(args map[string]string) (string, error) {
-		return runCmd(
-			fmt.Sprintf(
-				"grep -RIn %q %s",
-				args["pattern"],
+			return "ok", os.WriteFile(
+				args["dst"],
+				data,
+				0644,
+			)
+		}},
+	ToolFunc{
+		name: "grep",
+		run: func(args map[string]string) (string, error) {
+			return runCmd(
+				fmt.Sprintf(
+					"grep -RIn %q %s",
+					args["pattern"],
+					args["path"],
+				),
+			)
+		},
+	},
+	ToolFunc{
+		name: "find",
+		run: func(args map[string]string) (string, error) {
+			return findFiles(
 				args["path"],
-			),
-		)
-	}})
-	addTool(ToolFunc{"find", func(args map[string]string) (string, error) {
-		return findFiles(
-			args["path"],
-			args["pattern"],
-		)
-	}})
+				args["pattern"],
+			)
+		},
+	},
 }
 
 func findFiles(root, pattern string) (string, error) {
