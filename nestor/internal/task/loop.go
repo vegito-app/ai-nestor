@@ -29,6 +29,7 @@ func NewLoop(ctx context.Context, tools *Tools) *Loop {
 		tasks:            make(chan Task),
 		runningTasks:     make(map[string]Task),
 		runningTasksLock: sync.RWMutex{},
+		completedTasks:   make(map[string]Task),
 		tools:            tools,
 	}
 	go func() {
@@ -57,6 +58,12 @@ func (l *Loop) removeRunningTask(id string) {
 	delete(l.runningTasks, id)
 }
 
+func (l *Loop) addCompletedTask(id string, task Task) {
+	l.runningTasksLock.Lock()
+	defer l.runningTasksLock.Unlock()
+	l.completedTasks[id] = task
+}
+
 func (l *Loop) Run(ctx context.Context, tools *Tools) {
 	for {
 		select {
@@ -71,6 +78,7 @@ func (l *Loop) Run(ctx context.Context, tools *Tools) {
 				fmt.Printf("[task:%s] error=%v\n", t.ID, err)
 			}
 			l.removeRunningTask(string(t.ID))
+			l.addCompletedTask(string(t.ID), t)
 		default:
 			time.Sleep(1 * time.Second)
 		}
@@ -78,17 +86,22 @@ func (l *Loop) Run(ctx context.Context, tools *Tools) {
 }
 
 func (l *Loop) RunTask(name string, args map[string]string) (string, error) {
-	l.tasks <- Task{}
-	// Implementation for running a task
-	return "", nil
+	tool, exists := l.tools.Get(name)
+	if !exists {
+		return "", fmt.Errorf("unknown tool: %s", name)
+	}
+
+	return tool.Run(args)
 }
 
 func (l *Loop) SubmitTask(goal string) (ID, error) {
 	id := ID(fmt.Sprintf("task-%d", l.counter))
 	task := Task{
-		ID:    id,
-		Goal:  goal,
-		State: "queued",
+		ID:        id,
+		Goal:      goal,
+		State:     "queued",
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
 	}
 	l.tasks <- task
 	l.counter++
@@ -99,7 +112,7 @@ func (l *Loop) GetTask(id string) (Task, error) {
 	l.runningTasksLock.RLock()
 	defer l.runningTasksLock.RUnlock()
 
-	if t, exists := l.runningTasks[id]; exists {
+	if t, exists := l.completedTasks[id]; exists {
 		return t, nil
 	}
 
@@ -108,8 +121,12 @@ func (l *Loop) GetTask(id string) (Task, error) {
 func (l *Loop) ListTasks() []Task {
 	l.runningTasksLock.RLock()
 	defer l.runningTasksLock.RUnlock()
-	tasks := make([]Task, 0, len(l.runningTasks))
+
+	tasks := make([]Task, 0, len(l.runningTasks)+len(l.completedTasks))
 	for _, t := range l.runningTasks {
+		tasks = append(tasks, t)
+	}
+	for _, t := range l.completedTasks {
 		tasks = append(tasks, t)
 	}
 	return tasks
