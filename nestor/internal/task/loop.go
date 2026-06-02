@@ -2,25 +2,31 @@ package task
 
 import (
 	"context"
+	"fmt"
+	"sync"
 	"time"
 )
 
 type Loop struct {
-	stop         func()
-	tasks        chan Task
-	runningTasks map[string]Task
+	counter          int
+	stop             func()
+	tasks            chan Task
+	runningTasks     map[string]Task
+	runningTasksLock sync.RWMutex
 }
 
 func NewLoop(ctx context.Context, tools *Tools) *Loop {
 	loopExited := make(chan struct{})
 	ctx, cancel := context.WithCancel(ctx)
 	t := &Loop{
+		counter: 0,
 		stop: func() {
 			cancel()
 			<-loopExited
 		},
-		tasks:        make(chan Task),
-		runningTasks: make(map[string]Task),
+		tasks:            make(chan Task),
+		runningTasks:     make(map[string]Task),
+		runningTasksLock: sync.RWMutex{},
 	}
 	go func() {
 		defer close(loopExited)
@@ -36,15 +42,27 @@ func (l *Loop) Stop() {
 	}
 }
 
+func (l *Loop) addRunningTask(id string, task Task) {
+	l.runningTasksLock.Lock()
+	defer l.runningTasksLock.Unlock()
+	l.runningTasks[id] = task
+}
+
+func (l *Loop) removeRunningTask(id string) {
+	l.runningTasksLock.Lock()
+	defer l.runningTasksLock.Unlock()
+	delete(l.runningTasks, id)
+}
+
 func (l *Loop) Run(ctx context.Context, tools *Tools) {
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case t := <-l.tasks:
-			l.runningTasks[string(t.ID)] = t
+			l.addRunningTask(string(t.ID), t)
 			t.Run(ctx, tools)
-			delete(l.runningTasks, string(t.ID))
+			l.removeRunningTask(string(t.ID))
 		default:
 			time.Sleep(1 * time.Second)
 		}
@@ -58,9 +76,20 @@ func (l *Loop) RunTask(name string, args map[string]string) (string, error) {
 }
 
 func (l *Loop) SubmitTask(goal string) (ID, error) {
-	return ID(""), nil
+	id := ID(fmt.Sprintf("task-%d", l.counter))
+	task := Task{
+		ID:    id,
+		Goal:  goal,
+		State: "queued",
+	}
+	l.tasks <- task
+	l.counter++
+
+	return id, nil
 }
 func (l *Loop) GetTask(id string) (Task, error) {
+	l.runningTasksLock.RLock()
+	defer l.runningTasksLock.RUnlock()
 	if t, exists := l.runningTasks[id]; exists {
 		return t, nil
 	}
@@ -68,6 +97,8 @@ func (l *Loop) GetTask(id string) (Task, error) {
 	return Task{}, nil
 }
 func (l *Loop) ListTasks() []Task {
+	l.runningTasksLock.RLock()
+	defer l.runningTasksLock.RUnlock()
 	tasks := make([]Task, 0, len(l.runningTasks))
 	for _, t := range l.runningTasks {
 		tasks = append(tasks, t)
