@@ -8,7 +8,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/vegito-app/ai-nestor/nestor/internal/agent"
 	"github.com/vegito-app/ai-nestor/nestor/internal/http"
 	"github.com/vegito-app/ai-nestor/nestor/internal/task"
 	"github.com/vegito-app/ai-nestor/nestor/internal/tool"
@@ -81,8 +80,6 @@ func main() {
 
 	taskLoop := task.NewLoop(ctx, toolRegistry)
 	defer taskLoop.Stop()
-
-	_ = agent.New(taskLoop)
 
 	if len(os.Args) <= 1 {
 		runCLI(toolRegistry)

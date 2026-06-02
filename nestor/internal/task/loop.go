@@ -64,7 +64,9 @@ func (l *Loop) Run(ctx context.Context, tools *Tools) {
 				return
 			}
 			l.addRunningTask(string(t.ID), t)
-			t.Run(ctx, tools)
+			if err := t.Run(ctx, l); err != nil {
+				fmt.Printf("[task:%s] error=%v\n", t.ID, err)
+			}
 			l.removeRunningTask(string(t.ID))
 		default:
 			time.Sleep(1 * time.Second)

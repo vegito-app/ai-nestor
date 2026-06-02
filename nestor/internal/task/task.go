@@ -3,6 +3,8 @@ package task
 import (
 	"context"
 	"fmt"
+
+	"github.com/vegito-app/ai-nestor/nestor/internal/agent"
 )
 
 type ID string
@@ -13,7 +15,7 @@ type Task struct {
 	State string
 }
 
-func (t *Task) Run(ctx context.Context, toolRegistry *Tools) error {
+func (t *Task) Run(ctx context.Context, toolRegistry agent.ToolRunner) error {
 	select {
 	case <-ctx.Done():
 		return ctx.Err()
@@ -22,14 +24,18 @@ func (t *Task) Run(ctx context.Context, toolRegistry *Tools) error {
 
 	t.State = "running"
 
-	fmt.Printf("[task:%s] %s\n", t.ID, t.Goal)
+	fmt.Printf("[task:%s] goal=%s\n", t.ID, t.Goal)
 
-	// Future agent loop:
-	// 1. Ask Ollama
-	// 2. Select tool
-	// 3. Execute tool
-	// 4. Feed observation back
-	// 5. Repeat until done
+	agentRunner := agent.New(toolRegistry)
+
+	result, err := agentRunner.RunGoal(ctx, t.Goal)
+	if err != nil {
+		t.State = "failed"
+		fmt.Printf("[task:%s] failed: %v\n", t.ID, err)
+		return err
+	}
+
+	fmt.Printf("[task:%s] result=%s\n", t.ID, result)
 
 	t.State = "done"
 	return nil
