@@ -19,7 +19,7 @@ var ollamaTools = []task.Tool{
 func askOllama(prompt string) (string, error) {
 	model := os.Getenv("NESTOR_OLLAMA_MODEL")
 	if model == "" {
-		model = "qwen3:latest"
+		model = "qwen3:8b"
 	}
 
 	return runCmd(fmt.Sprintf("ollama run %s %q", model, prompt))

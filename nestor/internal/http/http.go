@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 
 	nestorhttp "github.com/vegito-app/ai-nestor/nestor/http"
 	"github.com/vegito-app/ai-nestor/nestor/internal/task"
@@ -53,6 +54,10 @@ func StartAPI(t TaskHandle) error {
 	mux.HandleFunc("GET /agent/tasks", func(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode(t.ListTasks())
 	})
-
-	return nestorhttp.ListenAndServe(":9090", mux)
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "9090"
+	}
+	fmt.Printf("Starting server on port %s...\n", port)
+	return nestorhttp.ListenAndServe(":"+port, mux)
 }

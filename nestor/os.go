@@ -20,6 +20,9 @@ var osTools = []task.Tool{
 	ToolFunc{
 		name: "read_file",
 		run: func(args map[string]string) (string, error) {
+			if args["path"] == "" {
+				return "", fmt.Errorf("path is empty")
+			}
 			return readFile(args["path"])
 		},
 	},
@@ -38,13 +41,46 @@ var osTools = []task.Tool{
 	ToolFunc{
 		name: "list_dir",
 		run: func(args map[string]string) (string, error) {
-			return listDir(args["path"])
+			path := args["path"]
+			if path == "" {
+				path = os.Getenv("LOCAL_WORKSPACE")
+			}
+
+			if path == "" {
+				path = "."
+			}
+			return listDir(path)
 		},
 	},
 	ToolFunc{
 		name: "pwd",
 		run: func(args map[string]string) (string, error) {
 			return pwd()
+		},
+	},
+	ToolFunc{
+		name: "workspace_info",
+		run: func(args map[string]string) (string, error) {
+			pwd, _ := os.Getwd()
+
+			return fmt.Sprintf(
+				`{"local_workspace":"%s","nestor_home":"%s","pwd":"%s","docker_host":"%s","user":"%s"}`,
+				os.Getenv("LOCAL_WORKSPACE"),
+				os.Getenv("NESTOR_HOME"),
+				pwd,
+				os.Getenv("DOCKER_HOST"),
+				os.Getenv("USER"),
+			), nil
+		},
+	},
+	ToolFunc{
+		name: "project_root",
+		run: func(args map[string]string) (string, error) {
+			root := os.Getenv("LOCAL_WORKSPACE")
+			if root == "" {
+				root, _ = os.Getwd()
+			}
+			return root, nil
 		},
 	},
 	ToolFunc{
@@ -94,13 +130,12 @@ var osTools = []task.Tool{
 	ToolFunc{
 		name: "grep",
 		run: func(args map[string]string) (string, error) {
-			return runCmd(
-				fmt.Sprintf(
-					"grep -RIn %q %s",
-					args["pattern"],
-					args["path"],
-				),
-			)
+			root := args["path"]
+			if root == "" {
+				root = os.Getenv("LOCAL_WORKSPACE")
+			}
+
+			return grepFiles(root, args["pattern"])
 		},
 	},
 	ToolFunc{
@@ -113,8 +148,66 @@ var osTools = []task.Tool{
 		},
 	},
 }
+var ignoredDirs = []string{
+	".git",
+	".containers",
+	"node_modules",
+	".terraform",
+	".dart_tool",
+	".gradle",
+	".idea",
+	".vscode",
+}
 
 func findFiles(root, pattern string) (string, error) {
+	if root == "" {
+		root = os.Getenv("LOCAL_WORKSPACE")
+	}
+
+	if root == "" {
+		root, _ = os.Getwd()
+	}
+
+	var matches []string
+
+	err := filepath.Walk(
+		root,
+		func(path string, info os.FileInfo, err error) error {
+			if err != nil {
+				return nil
+			}
+			if info.IsDir() {
+				for _, ignored := range ignoredDirs {
+					if info.Name() == ignored {
+						return filepath.SkipDir
+					}
+				}
+			}
+
+			if strings.Contains(path, pattern) {
+				matches = append(matches, path)
+			}
+
+			return nil
+		},
+	)
+
+	if err != nil {
+		return "", err
+	}
+
+	return strings.Join(matches, "\n"), nil
+}
+
+func grepFiles(root, pattern string) (string, error) {
+	if root == "" {
+		root = os.Getenv("LOCAL_WORKSPACE")
+	}
+
+	if root == "" {
+		root, _ = os.Getwd()
+	}
+
 	var matches []string
 
 	err := filepath.Walk(
@@ -124,7 +217,22 @@ func findFiles(root, pattern string) (string, error) {
 				return nil
 			}
 
-			if strings.Contains(path, pattern) {
+			if info.IsDir() {
+				for _, ignored := range ignoredDirs {
+					if info.Name() == ignored {
+						return filepath.SkipDir
+					}
+				}
+				return nil
+			}
+
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return nil
+			}
+
+			content := string(data)
+			if strings.Contains(content, pattern) {
 				matches = append(matches, path)
 			}
 

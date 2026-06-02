@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"strings"
@@ -40,7 +41,7 @@ func NewOllamaClientFromEnv() *OllamaClient {
 
 	model := os.Getenv("NESTOR_OLLAMA_MODEL")
 	if model == "" {
-		model = "qwen3:latest"
+		model = "qwen3:8b"
 	}
 
 	return &OllamaClient{
@@ -54,7 +55,8 @@ func NewOllamaClientFromEnv() *OllamaClient {
 
 func (c *OllamaClient) Chat(ctx context.Context, messages []Message) (string, error) {
 	fmt.Printf(
-		"OLLAMA model=%s messages=%d\n",
+		"OLLAMA host=%s model=%s messages=%d\n",
+		c.Host,
 		c.Model,
 		len(messages),
 	)
@@ -75,18 +77,28 @@ func (c *OllamaClient) Chat(ctx context.Context, messages []Message) (string, er
 
 	req.Header.Set("Content-Type", "application/json")
 
+	fmt.Printf("OLLAMA URL=%s\n", c.Host+"/api/chat")
+	fmt.Printf("OLLAMA PAYLOAD=%s\n", string(body))
+
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return "", err
 	}
 	defer resp.Body.Close()
 
+	bodyResp, _ := io.ReadAll(resp.Body)
+
+	fmt.Printf(
+		"OLLAMA STATUS=%d BODY=%s\n",
+		resp.StatusCode,
+		string(bodyResp),
+	)
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return "", fmt.Errorf("ollama chat failed: %s", resp.Status)
 	}
 
 	var decoded ollamaChatResponse
-	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
+	if err := json.Unmarshal(bodyResp, &decoded); err != nil {
 		return "", err
 	}
 

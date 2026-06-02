@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"os"
 	"sort"
 	"strings"
 )
@@ -98,6 +99,10 @@ func (a *Agent) systemPrompt() string {
 	toolNames := a.Tools.ToolNames()
 	sort.Strings(toolNames)
 
+	workspace := os.Getenv("LOCAL_WORKSPACE")
+	nestorHome := os.Getenv("NESTOR_HOME")
+	pwd, _ := os.Getwd()
+
 	return strings.TrimSpace(fmt.Sprintf(`Tu es Nestor, un agent logiciel autonome vivant dans un conteneur de développement.
 
 Tu dois aider à réaliser l'objectif demandé en utilisant les outils disponibles.
@@ -114,7 +119,19 @@ Règles impératives:
   {"done":true,"result":"résumé court du résultat"}
 - Ne prétends jamais avoir exécuté une action: utilise un outil.
 - Utilise les chemins relatifs au workspace courant quand c'est possible.
-`, formatToolList(toolNames)))
+
+Environnement d'exécution:
+- LOCAL_WORKSPACE=%s
+- NESTOR_HOME=%s
+- Répertoire courant=%s
+
+Tu dois considérer LOCAL_WORKSPACE comme la racine du projet.
+Si un fichier n'est pas trouvé, utilise d'abord find ou list_dir pour explorer le workspace.
+Privilégie les chemins sous LOCAL_WORKSPACE.
+Ignore systématiquement .containers, .git, node_modules, .terraform, .dart_tool, .gradle, .idea et .vscode sauf demande explicite.
+Le code source du projet est prioritaire sur les caches, images Docker, overlays et artefacts générés.
+Commence généralement par project_root ou workspace_info avant une exploration complexe.
+`, formatToolList(toolNames), workspace, nestorHome, pwd))
 }
 
 func formatToolList(names []string) string {
