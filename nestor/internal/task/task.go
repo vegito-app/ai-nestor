@@ -2,6 +2,7 @@ package task
 
 import (
 	"context"
+	"fmt"
 )
 
 type ID string
@@ -13,17 +14,23 @@ type Task struct {
 }
 
 func (t *Task) Run(ctx context.Context, toolRegistry *Tools) error {
-	func (t *Task) Run(...) error {
-    t.State = "running"
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	default:
+	}
 
-    fmt.Printf(
-        "[task:%s] %s\n",
-        t.ID,
-        t.Goal,
-    )
+	t.State = "running"
 
-    t.State = "done"
+	fmt.Printf("[task:%s] %s\n", t.ID, t.Goal)
 
-    return nil
-}
+	// Future agent loop:
+	// 1. Ask Ollama
+	// 2. Select tool
+	// 3. Execute tool
+	// 4. Feed observation back
+	// 5. Repeat until done
+
+	t.State = "done"
+	return nil
 }

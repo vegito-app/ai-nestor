@@ -59,7 +59,10 @@ func (l *Loop) Run(ctx context.Context, tools *Tools) {
 		select {
 		case <-ctx.Done():
 			return
-		case t := <-l.tasks:
+		case t, ok := <-l.tasks:
+			if !ok {
+				return
+			}
 			l.addRunningTask(string(t.ID), t)
 			t.Run(ctx, tools)
 			l.removeRunningTask(string(t.ID))
@@ -90,13 +93,29 @@ func (l *Loop) SubmitTask(goal string) (ID, error) {
 func (l *Loop) GetTask(id string) (Task, error) {
 	l.runningTasksLock.RLock()
 	defer l.runningTasksLock.RUnlock()
+
 	if t, exists := l.runningTasks[id]; exists {
 		return t, nil
 	}
-	// Implementation for submitting a task
-	return Task{}, nil
+
+	return Task{}, fmt.Errorf("task not found: %s", id)
 }
 func (l *Loop) ListTasks() []Task {
+	l.runningTasksLock.RLock()
+	defer l.runningTasksLock.RUnlock()
+	tasks := make([]Task, 0, len(l.runningTasks))
+	for _, t := range l.runningTasks {
+		tasks = append(tasks, t)
+	}
+	return tasks
+}
+
+func (l *Loop) ToolNames() []string {
+	// Implementation for returning tool names
+	return []string{}
+}
+
+func (l *Loop) GetRunningTasks() []Task {
 	l.runningTasksLock.RLock()
 	defer l.runningTasksLock.RUnlock()
 	tasks := make([]Task, 0, len(l.runningTasks))

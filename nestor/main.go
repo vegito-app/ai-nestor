@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/vegito-app/ai-nestor/nestor/internal/agent"
 	"github.com/vegito-app/ai-nestor/nestor/internal/http"
 	"github.com/vegito-app/ai-nestor/nestor/internal/task"
 	"github.com/vegito-app/ai-nestor/nestor/internal/tool"
@@ -70,18 +71,25 @@ func main() {
 		makeTools,
 		ollamaTools,
 	)
+
 	if err != nil {
 		panic(err)
 	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	taskLoop := task.NewLoop(ctx, toolRegistry)
+	defer taskLoop.Stop()
+
+	_ = agent.New(taskLoop)
+
 	if len(os.Args) <= 1 {
 		runCLI(toolRegistry)
 	}
+
 	switch os.Args[1] {
 	case "serve":
-		ctx, cancel := context.WithCancel(context.Background())
-		defer cancel()
-		taskLoop := task.NewLoop(ctx, toolRegistry)
-		defer taskLoop.Stop()
 		if err := http.StartAPI(taskLoop); err != nil {
 			panic(err)
 		}

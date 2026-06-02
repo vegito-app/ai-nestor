@@ -1,6 +1,7 @@
 package http
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 
@@ -14,6 +15,10 @@ type TaskHandle interface {
 	ListTasks() []task.Task
 }
 
+type RunRequest struct {
+	Goal string `json:"goal"`
+}
+
 func StartAPI(t TaskHandle) error {
 	mux := http.NewServeMux()
 
@@ -25,9 +30,29 @@ func StartAPI(t TaskHandle) error {
 		fmt.Fprintln(w, "Nestor API")
 	})
 
-	// TODO: add endpoints for:
-	// 	POST /agent/run
-	// GET  /agent/tasks
-	// GET  /agent/tasks/{id}
+	mux.HandleFunc("POST /agent/run", func(w http.ResponseWriter, r *http.Request) {
+		var req RunRequest
+
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+
+		id, err := t.SubmitTask(req.Goal)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"task_id": id,
+			"status":  "queued",
+		})
+	})
+
+	mux.HandleFunc("GET /agent/tasks", func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(t.ListTasks())
+	})
+
 	return nestorhttp.ListenAndServe(":9090", mux)
 }
