@@ -29,5 +29,8 @@ desktop-x-entrypoint.sh echo "✅ Desktop X setup complete."
 # 🤖 Setup AI runtime
 ai-entrypoint.sh echo "✅ AI runtime setup complete."
 
+# Write container capabilities
+nestor-container-capabilities-detect.sh
+
 # 📊 Start logging
 exec "$@"

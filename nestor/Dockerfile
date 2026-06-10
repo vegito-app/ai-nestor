@@ -1,4 +1,4 @@
-FROM debian-golang AS go-build
+FROM golang AS go-build
 ARG debian_version=bookworm
 ARG TARGETPLATFORM
 
@@ -51,6 +51,9 @@ RUN chmod +x /usr/local/bin/nestor-agent-start.sh
 
 COPY --chown=${uid}:${gid} ./nestor/container-install.sh /usr/local/bin/nestor-container-install.sh
 RUN chmod +x /usr/local/bin/nestor-container-install.sh
+
+COPY --chown=${uid}:${gid} ./nestor/container-capabilities-detect.sh /usr/local/bin/nestor-container-capabilities-detect.sh
+RUN chmod +x /usr/local/bin/nestor-container-capabilities-detect.sh
 
 COPY --chown=${uid}:${gid} ./nestor/container-healthcheck.sh /usr/local/bin/nestor-container-healthcheck.sh
 RUN chmod +x /usr/local/bin/nestor-container-healthcheck.sh

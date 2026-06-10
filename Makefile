@@ -16,7 +16,7 @@ endif
 VERSION ?= $(LOCAL_VERSION)
 
 VEGITO_PUBLIC_REPOSITORY ?= docker.io/dbndev
-VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_DESKTOP_X_IMAGE_LATEST ?= $(VEGITO_PUBLIC_REPOSITORY)/vegito-public:trixie-debian-vscode-golang-ai-docker-desktop-x-latest
+VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_IMAGE_LATEST ?= $(VEGITO_PUBLIC_REPOSITORY)/vegito-public:trixie-debian-vscode-golang-ai-docker-desktop-x-latest
 
 LOCAL_DOCKER_COMPOSE ?= docker compose \
     -f $(CURDIR)/docker-compose.yml
@@ -24,7 +24,7 @@ LOCAL_DOCKER_COMPOSE ?= docker compose \
 LOCAL_DOCKER_COMPOSE_SERVICES ?= nestor
 
 include docker.mk
-include nestor/nestor.mk
+include nestor.mk
 include go.mk
 
 LOCAL_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES ?= nestor

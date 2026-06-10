@@ -89,20 +89,13 @@ variable "VEGITO_NESTOR_IMAGE_VERSION" {
   default = "${VEGITO_NESTOR_PUBLIC_IMAGES_BASE_NAME}:nestor-${VERSION}"
 }
 
-variable "VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_DESKTOP_X_IMAGE_LATEST" {
-  default = "${VEGITO_PUBLIC_REPOSITORY}/vegito-public:trixie-debian-vscode-golang-ai-docker-desktop-x-latest"
+variable "VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT" {
+  default = "docker-image://${VEGITO_PUBLIC_REPOSITORY}/vegito-public:trixie-debian-project-obs-vscode-golang-ai-docker-latest"
 }
 
-variable "VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_DESKTOP_X_IMAGE_VERSION" {
-  default = "${VEGITO_PUBLIC_REPOSITORY}/vegito-public:trixie-debian-vscode-golang-ai-docker-desktop-x-${VERSION}"
-}
 
-variable "VEGITO_DOCKER_TRIXIE_DEBIAN_GOLANG_IMAGE_VERSION" {
-  default = "${VEGITO_PUBLIC_REPOSITORY}/vegito-public:trixie-debian-golang-${VERSION}"
-}
-
-variable "VEGITO_DOCKER_TRIXIE_DEBIAN_GOLANG_IMAGE_LATEST" {
-  default = "${VEGITO_PUBLIC_REPOSITORY}/vegito-public:trixie-debian-golang-latest"
+variable "VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT" {
+  default = "docker-image://${VEGITO_PUBLIC_REPOSITORY}/vegito-public:hub-trixie-debian-golang-latest"
 }
 
 group "vegito-nestor-ci" {
@@ -124,8 +117,8 @@ target "vegito-nestor-base" {
 target "vegito-nestor-version-ci" {
   inherits = ["vegito-nestor-base"]
   contexts = {
-    debian = "docker-image://${VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_DESKTOP_X_IMAGE_VERSION}"
-    debian-golang = "docker-image://${VEGITO_DOCKER_TRIXIE_DEBIAN_GOLANG_IMAGE_VERSION}"
+    debian = VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT
+    golang = VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT
   }
   tags = [
     VEGITO_NESTOR_IMAGE_VERSION,
@@ -139,7 +132,7 @@ target "vegito-nestor-version-ci" {
       VEGITO_NESTOR_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_READ_VERSION
     ] : [],
     [
-      VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_DESKTOP_X_IMAGE_VERSION
+      VEGITO_NESTOR_IMAGE_LATEST
     ]
   )
   cache-to = concat(
@@ -153,22 +146,21 @@ target "vegito-nestor-version-ci" {
 target "vegito-nestor-latest-ci" {
   inherits = ["vegito-nestor-base"]
   contexts = {
-    debian = "docker-image://${VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_DESKTOP_X_IMAGE_LATEST}"
-    debian-golang = "docker-image://${VEGITO_DOCKER_TRIXIE_DEBIAN_GOLANG_IMAGE_LATEST}"
+    debian = VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT
+    golang = VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT
   }
   tags = [
     VEGITO_NESTOR_IMAGE_LATEST,
   ]
   cache-from = concat(
     USE_REGISTRY_CACHE ? [
-      "type=registry,ref=${VEGITO_NESTOR_IMAGE_REGISTRY_CACHE}",
+      "type=registry,ref=${VEGITO_NESTOR_IMAGE_REGISTRY_CACHE}"
     ] : [],
     ENABLE_LOCAL_CACHE ? [
       VEGITO_NESTOR_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_READ_LATEST
     ] : [],
     [
-      VEGITO_NESTOR_IMAGE_LATEST,
-      VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_DESKTOP_X_IMAGE_VERSION
+      VEGITO_NESTOR_IMAGE_LATEST
     ]
   )
   cache-to = concat(
@@ -189,8 +181,8 @@ target "vegito-nestor" {
 
   inherits = ["vegito-nestor-base"]
   contexts = {
-    debian = "docker-image://${VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_DESKTOP_X_IMAGE_VERSION}"
-    debian-golang = "docker-image://${VEGITO_DOCKER_TRIXIE_DEBIAN_GOLANG_IMAGE_VERSION}"
+    debian = VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT
+    golang = VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT
   }
   tags = [
     VEGITO_NESTOR_IMAGE_LATEST,
@@ -198,14 +190,14 @@ target "vegito-nestor" {
   ]
   cache-from = concat(
     USE_REGISTRY_CACHE ? [
-      "type=registry,ref=${VEGITO_NESTOR_IMAGE_REGISTRY_CACHE}",
+      "type=registry,ref=${VEGITO_NESTOR_IMAGE_REGISTRY_CACHE}"
     ] : [],
     ENABLE_LOCAL_CACHE ? [
       VEGITO_NESTOR_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_READ_LATEST
     ] : [],
     [
       VEGITO_NESTOR_IMAGE_LATEST,
-      VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_DESKTOP_X_IMAGE_VERSION
+      VEGITO_NESTOR_IMAGE_LATEST
     ]
   )
   cache-to = concat(

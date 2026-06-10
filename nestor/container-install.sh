@@ -70,6 +70,7 @@ export NESTOR_LOGS=${NESTOR_LOGS_PATH}
 alias py='python3'
 
 alias nestor-logs='tail -f ${NESTOR_LOGS_PATH}'
+alias nestor-capabilities='cat /tmp/nestor-capabilities.json'
 
 EOF
 
