@@ -23,6 +23,8 @@ services:
     command: |
       socat TCP-LISTEN:2375,fork UNIX-CONNECT:/var/run/docker.sock &
       bg_pids+=("$!")
+      hermes dashboard --insecure &
+      bg_pids+=("$!")
       # Wait for the background process to be ready
       while ! nc -z localhost 2375; do
         echo "⏳ Waiting for Docker to be ready..."
@@ -59,6 +61,7 @@ services:
       - "5901"
       # Docker DIND as localhost:2976 using localproxy
       - "2976"
+      - "9119"
       - "11434"
     volumes:
       # - /dev:/dev
@@ -67,6 +70,13 @@ services:
       # Shared volumes for Ollama models and cache
       - ${AI_WORKSPACES:-/workspaces/ai}:/workspaces/ai:rw
     privileged: true
+    command: |
+      bash -c "
+
+      project-forward-firebase.sh
+
+      nestor-agent-start.sh
+      "
 
     networks:
       ai-nestor:

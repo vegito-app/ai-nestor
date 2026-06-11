@@ -4,7 +4,7 @@ set -euo pipefail
 
 CONTAINER_NAME="nestor"
 
-PORTS_TO_WAIT_FOR=${VEGITO_NESTOR_PORTS_TO_WAIT_FOR:-"2375 5901"}
+PORTS_TO_WAIT_FOR=${VEGITO_NESTOR_PORTS_TO_WAIT_FOR:-"2375 5901 9119"}
 
 # Convert space-separated string to bash array
 read -ra PORTS <<< "$PORTS_TO_WAIT_FOR"
