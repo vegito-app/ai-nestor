@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/vegito-app/ai-nestor/nestor/internal/task"
+	"github.com/vegito-app/ai-nestor/internal/task"
 )
 
 var ollamaTools = []task.Tool{

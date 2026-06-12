@@ -6,9 +6,8 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"time"
 )
-
-const DefaultMaxIterations = 20
 
 type ToolRunner interface {
 	RunTask(name string, args map[string]string) (string, error)
@@ -19,13 +18,28 @@ type Agent struct {
 	LLM           *OllamaClient
 	Tools         ToolRunner
 	MaxIterations int
+
+	OnToolCall   func(tool string, args map[string]string)
+	OnToolResult func(tool string, output string, duration time.Duration)
 }
 
 func New(tools ToolRunner) *Agent {
+	maxIterations := config.GetInt(maxIterationsConfig)
+	return NewWithMaxIterations(tools, maxIterations)
+}
+
+func NewWithMaxIterations(tools ToolRunner, maxIterations int) *Agent {
+	if maxIterations <= 0 {
+		configuredMaxIterations := config.GetInt(maxIterationsConfig)
+		if configuredMaxIterations > 0 {
+			maxIterations = configuredMaxIterations
+		}
+	}
+
 	return &Agent{
 		LLM:           NewOllamaClientFromEnv(),
 		Tools:         tools,
-		MaxIterations: DefaultMaxIterations,
+		MaxIterations: maxIterations,
 	}
 }
 
@@ -42,6 +56,11 @@ func (a *Agent) RunGoal(ctx context.Context, goal string) (string, error) {
 	}
 
 	for i := 0; i < a.MaxIterations; i++ {
+		fmt.Printf("[agent] iteration=%d/%d messages=%d\n", i+1, a.MaxIterations, len(messages))
+		if i == a.MaxIterations-1 {
+			fmt.Printf("[agent] final iteration reached: %d/%d\n", i+1, a.MaxIterations)
+		}
+
 		raw, err := a.LLM.Chat(ctx, messages)
 		if err != nil {
 			return "", err
@@ -77,9 +96,21 @@ func (a *Agent) RunGoal(ctx context.Context, goal string) (string, error) {
 			continue
 		}
 
+		fmt.Printf("[agent] tool=%s args=%v\n", response.Tool, response.Args)
+
+		if a.OnToolCall != nil {
+			a.OnToolCall(response.Tool, response.Args)
+		}
+
+		start := time.Now()
 		observation, err := a.Tools.RunTask(response.Tool, response.Args)
+		duration := time.Since(start)
 		if err != nil {
 			observation = "error: " + err.Error()
+		}
+
+		if a.OnToolResult != nil {
+			a.OnToolResult(response.Tool, observation, duration)
 		}
 
 		messages = append(messages, Message{

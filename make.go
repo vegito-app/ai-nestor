@@ -1,6 +1,6 @@
 package main
 
-import "github.com/vegito-app/ai-nestor/nestor/internal/task"
+import "github.com/vegito-app/ai-nestor/internal/task"
 
 var makeTools = []task.Tool{
 	ToolFunc{

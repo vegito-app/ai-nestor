@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/vegito-app/ai-nestor/nestor/internal/task"
+	"github.com/vegito-app/ai-nestor/internal/task"
 )
 
 var gitTools = []task.Tool{

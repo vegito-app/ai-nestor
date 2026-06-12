@@ -41,7 +41,7 @@ func NewOllamaClientFromEnv() *OllamaClient {
 
 	model := os.Getenv("NESTOR_OLLAMA_MODEL")
 	if model == "" {
-		model = "qwen3:8b"
+		model = "qwen3:14b"
 	}
 
 	return &OllamaClient{
