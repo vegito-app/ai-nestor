@@ -4,9 +4,9 @@ import (
 	"context"
 	"os"
 
-	"github.com/vegito-app/ai-nestor/internal/cli"
-	"github.com/vegito-app/ai-nestor/internal/http"
-	"github.com/vegito-app/ai-nestor/internal/task"
+	"github.com/vegito-app/ai-nestor/nestor/internal/cli"
+	"github.com/vegito-app/ai-nestor/nestor/internal/http"
+	"github.com/vegito-app/ai-nestor/nestor/internal/task"
 )
 
 func main() {

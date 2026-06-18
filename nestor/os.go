@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/vegito-app/ai-nestor/internal/task"
+	"github.com/vegito-app/ai-nestor/nestor/internal/task"
 )
 
 var osTools = []task.Tool{

@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/vegito-app/ai-nestor/internal/task"
-	"github.com/vegito-app/ai-nestor/internal/tool"
+	"github.com/vegito-app/ai-nestor/nestor/internal/task"
+	"github.com/vegito-app/ai-nestor/nestor/internal/tool"
 )
 
 func Run(tools *task.Tools) {

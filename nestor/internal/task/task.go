@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/vegito-app/ai-nestor/internal/agent"
+	"github.com/vegito-app/ai-nestor/nestor/internal/agent"
 )
 
 type ID string

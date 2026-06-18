@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/vegito-app/ai-nestor/internal/task"
+	"github.com/vegito-app/ai-nestor/nestor/internal/task"
 	vegitohttp "github.com/vegito-app/go/http"
 )
 
