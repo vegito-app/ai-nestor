@@ -21,7 +21,7 @@ vegito-docker-login-gcr: gcloud-auth-docker
 	@docker login $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)
 .PHONY: vegito-docker-login-gcr
 
-VEGITO_DOCKER_REGISTRIES ?= gcr dockerhub
+VEGITO_DOCKER_REGISTRIES ?= # gcr dockerhub
 
 vegito-docker-login: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-login-%)
 	@echo "🔐 Logged into: $(VEGITO_DOCKER_REGISTRIES)"

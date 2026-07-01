@@ -18,22 +18,16 @@ VERSION ?= $(LOCAL_VERSION)
 VEGITO_PUBLIC_REPOSITORY ?= docker.io/dbndev
 VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_IMAGE_LATEST ?= $(VEGITO_PUBLIC_REPOSITORY)/vegito-public:trixie-debian-vscode-golang-ai-docker-desktop-x-latest
 
-LOCAL_DOCKER_COMPOSE ?= docker compose \
-    -f $(CURDIR)/docker-compose.yml
-
-LOCAL_DOCKER_COMPOSE_SERVICES ?= nestor
-
+include compose.mk
 include docker.mk
 include nestor.mk
 include go.mk
-
-LOCAL_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES ?= nestor
-
+include ollama.mk
 include .devcontainer/devcontainer.mk
 
 # Local/dev: build all images without pushing them.
 # Tags are generated for all configured registries.
-images: vegito-nestor-images-multi-registry-release
+images: vegito-ai-nestor-images-multi-registry-release
 .PHONY: images
 
 # CI: build and push all images in parallel.
@@ -44,12 +38,12 @@ vegito-docker-%-images-update
 .PHONY: images-ci
 
 images-pull: \
-vegito-nestor-images-pull-parallel
+vegito-ai-nestor-images-pull-parallel
 .PHONY: images-pull
 
 images-push: \
 docker-login \
-vegito-nestor-images-push
+vegito-ai-nestor-images-push
 .PHONY: images-push
 
 devcontainer: devcontainer-vscode
@@ -60,3 +54,6 @@ devcontainer-codespaces: devcontainer-vscode-codespaces
 
 docker-login: vegito-docker-login-dockerhub
 .PHONY: docker-login
+
+llmfit-recommend: vegito-ai-nestor-llmfit-recommend
+.PHONY: llmfit-recommend
