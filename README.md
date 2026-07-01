@@ -15,21 +15,51 @@ It combines:
 - Remote browser-accessible development sessions
 - Agent-ready execution environment
 
-The goal is to provide a reproducible local runtime where AI agents can:
+---
 
-- inspect repositories
-- edit code
-- execute commands
-- run builds
-- launch containers
-- use graphical applications
-- interact with browsers
-- debug systems
-- orchestrate CI/CD-like workflows
+# What AI Nestor Is
+
+AI Nestor is not an AI model.
+
+AI Nestor is a containerized AI workstation.
+
+The repository provides the runtime required to host and operate AI agents inside a reproducible developer environment.
+
+Think of Nestor as a virtual developer workstation composed of:
+
+- Docker
+- Terminal
+- VSCode
+- Browser
+- Desktop environment
+- Local AI runtimes
+- Automation tools
+
+The AI model is only one component of the system.
+
+The primary objective of this repository is to provide the infrastructure required for AI-assisted and AI-driven software development.
 
 ---
 
 # Features
+
+## Multi-project developer workstation
+
+A Nestor instance may have access to multiple repositories simultaneously.
+
+Typical mounted workspaces may include:
+
+- vegito-app
+- docker (DockerSphere)
+- jitsi
+- adguard
+- infrastructure repositories
+
+Agents should be considered workstation users rather than repository-specific tools.
+
+The runtime is designed to operate across projects and orchestrate interactions between them.
+
+---
 
 ## GPU accelerated runtime
 
@@ -112,46 +142,124 @@ to:
 
 ```mermaid
 graph TD
-    A[Local VSCode] --> B[Remote Container Session]
-    B --> C[AI Nestor Runtime]    
-    C --> E[Xpra Desktop]
-    C --> D[Docker Rootless]
-    C --> F[Weston / XWayland]
-    C --> G[Ollama Runtime]
-    C --> H[VSCode Server]
-    C --> I[Agent Runtime]
-    C --> J[GPU Acceleration]
-    I --> K[Code Editing]
-    I --> L[Container Orchestration]
-    I --> M[Build / Test Execution]
-    I --> N[Desktop Interaction]
+    A[Developer] --> B[Jitsi / Voice]
+    A --> C[VSCode]
+
+    C --> D[AI Nestor Runtime]
+
+    D --> E[Hermes]
+    D --> F[Ollama]
+    D --> G[Docker Rootless]
+    D --> H[Xpra Desktop]
+    D --> I[Weston / XWayland]
+    D --> J[GPU Runtime]
+
+    E --> K[Agent Tools]
+    E --> L[Repository Analysis]
+    E --> M[Task Execution]
+
+    G --> N[Compose Stacks]
+    G --> O[Development Environments]
+
+    H --> P[Browser Automation]
+    H --> Q[Graphical Applications]
 ```
+
+---
+
+# Networking Model
+
+AI Nestor distinguishes three networking layers.
+
+## Internal services
+
+Examples:
+
+- hermes:8787
+- ollama:11434
+
+These addresses are intended for container-to-container communication.
+
+## Docker Compose local proxies
+
+Examples:
+
+- 9797 → Hermes
+- 12434 → Ollama
+
+These proxies provide stable endpoints within a Compose deployment and simplify service exposure.
+
+## VPN / DNS endpoints
+
+Examples:
+
+- hermes.vegito.app:8787
+- ollama.vegito.app:11434
+
+These endpoints may be published through private DNS infrastructure and can differ from the internal service addresses.
 
 ---
 
 # Current status
 
-Experimental.
+Experimental but actively used.
 
-The project is currently focused on:
+Current priorities:
+
 - runtime stabilization
-- GPU reliability
-- desktop orchestration
-- agent tooling
-- autonomous workflows
+- Hermes integration
+- local LLM orchestration
+- GPU desktop reliability
+- Docker orchestration
+- Jitsi integration
+- voice-driven workflows
+- autonomous developer tooling
+
+The platform is already capable of acting as a reproducible AI-enabled development workstation.
 
 ---
 
 # Vision
 
-AI Nestor aims to become a local autonomous development platform where AI agents can interact with real-world developer environments safely and reproducibly.
+AI Nestor aims to become a local-first autonomous development platform.
 
-Instead of isolated API-only agents, AI Nestor explores:
-- full desktop interaction
-- container orchestration
-- graphical tooling
-- real build systems
-- local-first execution
+The long-term goal is not simply to chat with an LLM.
+
+The goal is to enable collaboration between:
+
+- human developers
+- AI developers
+- local tools
+- development environments
+
+Future capabilities include:
+
+- voice interaction
+- Jitsi collaboration
+- OBS streaming
+- multi-agent workflows
+- repository orchestration
+- autonomous task execution
+- developer pair-programming assistants
+
+Nestor explores the idea that AI agents should operate inside real developer environments rather than isolated API sandboxes.
+
+---
+
+# Related repositories
+
+AI Nestor is part of a larger ecosystem.
+
+Examples include:
+
+- DockerSphere (developer runtime foundations)
+- Vegito application repositories
+- Jitsi infrastructure
+- local AI tooling repositories
+
+This repository focuses on the AI workstation itself.
+
+Application business logic belongs elsewhere.
 
 ---
 
