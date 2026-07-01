@@ -11,7 +11,7 @@ set -euo pipefail
 # fi
 
 # 📱 Launch nestor compose
-if [ "${VEGITO_NESTOR_CONTAINER_INSTALL:-true}" = "true" ]; then
+if [ "${VEGITO_AI_NESTOR_CONTAINER_INSTALL:-true}" = "true" ]; then
     nestor-container-install.sh
 fi
 
@@ -21,7 +21,7 @@ fi
 debian-entrypoint.sh echo "✅ Debian setup complete."
 
 # 🐳 Setup Docker-in-Docker (rootless)
-debian-docker-entrypoint.sh echo "✅ Docker-in-Docker setup complete."
+debian-dockerd-entrypoint.sh echo "✅ Docker-in-Docker setup complete."
 
 # 🖥️ Setup X Display
 desktop-x-entrypoint.sh echo "✅ Desktop X setup complete."

@@ -22,19 +22,68 @@ echo "🤖 Starting Nestor runtime..."
 desktop-x-start.sh &
 bg_pids+=("$!")
 
-debian-dind-rootless-start.sh &
+{
+  until test -f /tmp/.xdisplay-ready; do
+    echo "⏳ Waiting for desktop-x to start..."
+    sleep 1
+  done
+  echo "✅ service xdisplay ready"
+} 
+
+debian-dind-start.sh &
 bg_pids+=("$!")
+
+{
+  until test -f /tmp/.dockerd-ready; do
+    echo "⏳ Waiting for dockerd to start..."
+    sleep 1
+  done
+  echo "✅ service dockerd ready"
+} 
+
+OLLAMA_LISTEN_ADDR=${OLLAMA_LISTEN_ADDR:-127.0.0.1:11434}
 
 # ⚡ Start AI runtime in background
 ai-runtime-start.sh &
 bg_pids+=("$!")
 
+{
+  until test -f /tmp/.ai-runtime-ready; do
+    echo "⏳ Waiting for to Ai runtime start..."
+    sleep 1
+  done
+  echo "✅ service dockerd ready"
+} 
+
+until curl -s http://$OLLAMA_LISTEN_ADDR; do
+    echo "⏳ Waiting for AI Nestor to be ready..."
+    sleep 1
+done
+
+PORT=${PORT:-9090}
+
+# 🚀 Start Nestor
 ai-nestor serve &
 nestor_pid="$!"
 
-# Create a ready flag file for healthchecks and other services to know when the AI agent is ready
-echo "{\"status\":\"ready\",\"ts\":$(date +%s),\"capabilities\":\"/tmp/nestor-capabilities.json\"}" > /tmp/.nestor-agent-ready
+until nc -z ai-nestor $PORT; do
+    echo "⏳ Waiting for Nestor to be ready..."
+    sleep 1
+done
 
 echo "✅ AI Nestor agent started successfully."
+
+cd ${HERMES_WEBUI_DIR:-.} && python3 bootstrap.py &
+bg_pids+=("$!")
+
+until nc -z ${HERMES_WEBUI_HOST:-127.0.0.1} ${HERMES_WEBUI_PORT:-8787} || nc -z 127.0.0.1 8787; do
+    echo "⏳ Waiting for Hermes WebUI to be ready..."
+    sleep 1
+done
+
+echo "✅ Hermes WebUI started successfully."
+
+# Create a ready flag file for healthchecks and other services to know when the AI agent is ready
+echo "{\"status\":\"ready\",\"ts\":$(date +%s),\"capabilities\":\"/tmp/nestor-capabilities.json\"}" > /tmp/.nestor-agent-ready
 
 wait $nestor_pid

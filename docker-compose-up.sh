@@ -4,7 +4,7 @@ set -euo pipefail
 
 CONTAINER_NAME="nestor"
 
-PORTS_TO_WAIT_FOR=${VEGITO_NESTOR_PORTS_TO_WAIT_FOR:-"2375 5901 9119"}
+PORTS_TO_WAIT_FOR=${VEGITO_AI_NESTOR_PORTS_TO_WAIT_FOR:-"2375 5901 8787"}
 
 # Convert space-separated string to bash array
 read -ra PORTS <<< "$PORTS_TO_WAIT_FOR"
@@ -23,7 +23,7 @@ kill_jobs() {
 }
 trap kill_jobs EXIT
 
-docker_compose=${LOCAL_DOCKER_COMPOSE:-docker compose -f ${VEGITO_NESTOR_DIR}/docker-compose.yml}
+docker_compose=${VEGITO_AI_NESTOR_DOCKER_COMPOSE:-docker compose -f ${VEGITO_AI_NESTOR_DIR}/docker-compose.yml}
 
 echo "📱 Launching nestor compose in background..."
 
@@ -33,7 +33,7 @@ compose_pid=$!
 # Start waiting for ports in a background subshell
 {
   for port in "${PORTS[@]}"; do
-    until nc -z $CONTAINER_NAME $port; do
+    until ${docker_compose} exec nestor nc -z $CONTAINER_NAME $port; do
       echo "⏳ Waiting for $CONTAINER_NAME on port $port..."
       sleep 1
     done
@@ -43,19 +43,12 @@ compose_pid=$!
 
 # Start waiting for ports in a background subshell
 {
-  until ${docker_compose} exec nestor pgrep -f nestor-agent-start >/dev/null; do
+  until ${docker_compose} exec ${CONTAINER_NAME} test -f /tmp/.nestor-agent-ready; do
     echo "⏳ Waiting for $CONTAINER_NAME to start..."
     sleep 1
   done
   echo "✅ $CONTAINER_NAME ai agent s "
 } 
-
-export DOCKER_HOST=tcp://nestor:2375
-
-until docker info >/dev/null 2>&1; do echo waiting Nestor startup ; sleep 1 ; done
-
-docker info
-
 
 # 🏁 Wait for either compose or wait-loop to finish
 set +e

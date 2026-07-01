@@ -7,17 +7,19 @@ container_nestor_install=false
 # 🧹 Function called at the end of the script to check for success
 check_success() {
     if [ $container_nestor_install = true ]; then
-        echo "♻️ Nestor caches refreshed successfully."
+        echo "♻️ Nestor refreshed successfully."
     else
-        echo "❌ Nestor caches refresh failed."
+        echo "❌ Nestor refresh failed."
     fi
 }
 
 # 🚨 Register cleanup function to run on script exit
 trap check_success EXIT
 
+echo "🚀 Starting Nestor installation..."
+
 # Local Container Cache
-local_container_cache=${VEGITO_NESTOR_CONTAINER_CACHE:-${LOCAL_DIR:-${PWD}}/.containers/nestor}
+local_container_cache=${VEGITO_AI_NESTOR_CONTAINER_CACHE:-${LOCAL_DIR:-${PWD}}/.containers/nestor}
 mkdir -p $local_container_cache
 
 NESTOR_LOGS_DIR=${NESTOR_LOGS_DIR:-${local_container_cache}}/logs
@@ -47,23 +49,12 @@ ln -sf ${local_container_cache}/pip $PIP_CACHE_DIR
 # Bashrc enhancements for better usability
 mkdir -p ~/.bashrc.d
 
-if ! grep -q "NESTOR_BASHRC_D" ~/.bashrc; then
+nestor_home=${VEGITO_AI_NESTOR_DIR:-${PWD}}
 
-cat <<'EOF' >> ~/.bashrc
-# NESTOR_BASHRC_D
-if [ -d "${HOME}/.bashrc.d" ]; then
-    for f in "${HOME}"/.bashrc.d/*.sh; do
-        [ -r "$f" ] && source "$f"
-    done
-fi
-
-EOF
-fi
-
-cat <<'EOF' > ~/.bashrc.d/90-nestor.sh
+cat <<EOF > ~/.bashrc.d/90-nestor.sh
 # Environment variables
-export NESTOR_HOME=${VEGITO_NESTOR_DIR:-${PWD}}
-export NESTOR_CACHE=${VEGITO_NESTOR_CONTAINER_CACHE}
+export NESTOR_HOME=${nestor_home}
+export NESTOR_CACHE=${local_container_cache}
 export NESTOR_LOGS=${NESTOR_LOGS_PATH}
 
 # Developer-friendly aliases
@@ -74,5 +65,5 @@ alias nestor-capabilities='cat /tmp/nestor-capabilities.json'
 
 EOF
 
-
+echo "Installed VEGITO AI NESTOR environment variables"
 container_nestor_install=true
