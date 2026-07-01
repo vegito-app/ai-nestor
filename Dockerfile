@@ -3,7 +3,7 @@ ARG debian_version=bookworm
 ARG TARGETPLATFORM
 
 COPY go.mod go.mod
-# COPY go.sum go.sum
+COPY go.sum go.sum
 COPY nestor nestor
 
 ARG uid=1000
@@ -62,6 +62,13 @@ COPY --from=go-build /home/debian/go/bin/nestor /usr/local/bin/ai-nestor
 
 ENTRYPOINT ["tini", "--", "nestor-entrypoint.sh"]
 CMD ["nestor-agent-start.sh"]
+
+WORKDIR /home/debian
+
+# Install hermes-webui
+RUN git clone https://github.com/nesquena/hermes-webui.git hermes-webui
+
+ENV HERMES_WEBUI_DIR=/home/debian/hermes-webui
 
 HEALTHCHECK CMD /usr/local/bin/nestor-container-healthcheck.sh
 WORKDIR /workspaces/ai

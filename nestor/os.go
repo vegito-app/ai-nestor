@@ -148,6 +148,7 @@ var osTools = []task.Tool{
 		},
 	},
 }
+
 var ignoredDirs = []string{
 	".git",
 	".containers",
