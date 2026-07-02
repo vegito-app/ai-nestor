@@ -23,9 +23,6 @@ vegito-ai-nestor-ollama-server-up: vegito-ai-nestor-ollama
 	$(VEGITO_AI_NESTOR_OLLAMA) serve
 .PHONY: vegito-ai-nestor-ollama-server-up
 
-vegito-ai-nestor-ollama-pull:
-.PHONY: 
-
 VEGITO_AI_NESTOR_LLMFIT ?= $(VEGITO_AI_NESTOR) llmfit
 
 vegito-ai-nestor-llmfit-recommend:
@@ -34,6 +31,7 @@ vegito-ai-nestor-llmfit-recommend:
 		--use-case coding \
 		--json
 .PHONY: vegito-ai-nestor-llmfit-recommend
+
 VEGITO_AI_NESTOR_OLLAMA_7B_MODELS ?= \
  qwen2.5-coder:7b
 
@@ -89,7 +87,7 @@ VEGITO_AI_NESTOR_OLLAMA_16B_MODELS ?= \
  
 $(VEGITO_AI_NESTOR_OLLAMA_16B_MODELS:%:16b=vegito-ai-nestor-pull-ollama-16b-%-model):
 	@echo "Pulling model $(@:vegito-ai-nestor-pull-ollama-16b-%-model=%) with ollama..."
-	@$(VEGITO_AI_NESTOR_OLLAMA) pull $(@:vegito-ai-nestor-pull-ollama-16b-%-model=%):16b
+	$(VEGITO_AI_NESTOR_OLLAMA) pull $(@:vegito-ai-nestor-pull-ollama-16b-%-model=%):16b
 .PHONY: $(VEGITO_AI_NESTOR_OLLAMA_16B_MODELS:%:16b=vegito-ai-nestor-pull-ollama-16b-%-model)
 
 vegito-ai-nestor-pull-ollama-16b-models: $(VEGITO_AI_NESTOR_OLLAMA_16B_MODELS:%:16b=vegito-ai-nestor-pull-ollama-16b-%-model)
@@ -101,7 +99,7 @@ VEGITO_AI_NESTOR_OLLAMA_30B_A3B_MODELS ?= \
 
 $(VEGITO_AI_NESTOR_OLLAMA_30B_A3B_MODELS:%:30b-a3b=vegito-ai-nestor-pull-ollama-30b-a3b-%-model):
 	@echo "Pulling model $(@:vegito-ai-nestor-pull-ollama-30b-a3b-%-model=%) with ollama..."
-	@$(VEGITO_AI_NESTOR_OLLAMA) pull $(@:vegito-ai-nestor-pull-ollama-30b-a3b-%-model=%):30b-a3b
+	$(VEGITO_AI_NESTOR_OLLAMA) pull $(@:vegito-ai-nestor-pull-ollama-30b-a3b-%-model=%):30b-a3b
 .PHONY: $(VEGITO_AI_NESTOR_OLLAMA_30B_A3B_MODELS:%:30b-a3b=vegito-ai-nestor-pull-ollama-30b-a3b-%-model)
 
 vegito-ai-nestor-pull-ollama-30b-a3b-models: $(VEGITO_AI_NESTOR_OLLAMA_30B_A3B_MODELS:%:30b-a3b=vegito-ai-nestor-pull-ollama-30b-a3b-%-model)
