@@ -9,7 +9,6 @@ services:
       LOCAL_WORKSPACE: ${PWD}
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-vegito-ai-nestor}
       GCLOUD: gcloud
-      VEGITO_DOCKER_REGISTRY_MODE: ${VEGITO_DOCKER_REGISTRY_MODE}
       VEGITO_DOCKER_BUILD_ENABLE_LOCAL_CACHE: ${VEGITO_DOCKER_BUILD_ENABLE_LOCAL_CACHE:-false}
     networks:
       dev:
@@ -43,9 +42,10 @@ services:
     environment:
       AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
       DOCKER_HOST: "unix:///run/user/1000/docker.sock"
-      HERMES_WEBUI_HOST: ${HERMES_WEBUI_HOST:-ai-nestor}
-      HERMES_WEBUI_PORT: ${HERMES_WEBUI_PORT:-8787}
-      HERMES_WEBUI_ALLOWED_ORIGINS: http://hermes.vegito.lan:8787
+      HERMES_WEBUI_HOST: ${VEGITO_HERMES_WEBUI_HOST:-ai-nestor}
+      HERMES_WEBUI_PORT: ${VEGITO_HERMES_WEBUI_PORT:-8787}
+      HERMES_WEBUI_ALLOWED_ORIGINS: http://hermes.vegito.lan:8787,https://agent.vegito.app
+      HERMES_DASHBOARD_PORT: ${VEGITO_HERMES_DASHBOARD_PORT:-9119}
       JITSI_PUBLIC_URL: ${JITSI_PUBLIC_URL:-https://meet.vegito.app}
       LOCAL_WORKSPACE: ${PWD}
       NVIDIA_DRIVER_CAPABILITIES: all
@@ -54,10 +54,8 @@ services:
       ROOT_DOCKER_HOST: "unix:///var/run/docker.sock"
       VEGITO_AI_NESTOR_OLLAMA: ollama
       VEGITO_DOCKER_DEBIAN_DESKTOP_X_GPU_MODE: wayland
-    extra_hosts:
-      - "meet.vegito.app:10.5.5.7"
-    # dns:
-    #   - ${VEGITO_DNS_SERVER:-10.5.5.7}
+    dns:
+      - ${VEGITO_DNS_SERVER:-10.5.5.7}
     runtime: nvidia
     devices:
       - /dev/nvidia0
@@ -67,26 +65,12 @@ services:
     working_dir: ${PWD}
     shm_size: "8gb"
     ports:
-      - "5901" # Xpra
-      - "2976" # Docker DIND
-      - "9119" # Hermes dashboard
-      # Ollama port. 
-      # ollama.vegito.app:11434 from VPN DNS. 
-      # ai-nestor:11434 from the ai-nestor docker network
-      - "${VEGITO_AI_NESTOR_OLLAMA_PORT:-11434}:12434/tcp"
-      # Hermes port. 
-      # hermes.vegito.app:11434 from VPN DNS. 
-      # ai-nestor:8787 from the ai-nestor docker network
-      - "${VEGITO_AI_NESTOR_HERMES_PORT:-8787}:9797/tcp"
+      - "${VEGITO_AI_NESTOR_DESKTOP_XPRA:-59110}:5901/tcp" # Xpra
+      - "${VEGITO_AI_NESTOR_OLLAMA_PORT:-11434}:12434/tcp" # Ollama API
+      - "${VEGITO_AI_NESTOR_HERMES_PORT:-8787}:8888/tcp" # Hermes web UI
+      - "${VEGITO_AI_NESTOR_HERMES_DASHBOARD_PORT:-9119}:9229/tcp" # Hermes dashboard
     volumes:
       - /workspaces:/workspaces
-
-      # DEBUG
-      # - /workspaces/vegito-app/ai-nestor/xpra/xpra/x11/server/keyboard_config.py:/usr/lib/python3/dist-packages/xpra/x11/server/keyboard_config.py
-      # - /workspaces/vegito-app/ai-nestor/xpra/xpra/x11/__init__.py:/usr/lib/python3/dist-packages/xpra/x11/__init__.py
-      # - /workspaces/vegito-app/ai-nestor/xpra/xpra/x11/xkbhelper.py:/usr/lib/python3/dist-packages/xpra/x11/xkbhelper.py
-      # DEBUG
-
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
       # Shared volumes for Ollama models and cache
       - ${AI_WORKSPACES:-/workspaces/ai}:/workspaces/ai:rw
@@ -102,31 +86,21 @@ services:
       nestor-agent-start.sh &
 
       {
-        until test -f /tmp/.dockerd-ready; do
-          echo "⏳ Waiting for dockerd to start..."
-          sleep 1
-        done
-        echo "✅ service dockerd ready"
-      } 
-      socat TCP-LISTEN:2375,fork UNIX-CONNECT:/run/user/1000/docker.sock &
-      {
-        until test -f /tmp/.xdisplay-ready; do
-          echo "⏳ Waiting for desktop-x to start..."
-          sleep 1
-        done
-        echo "✅ service xdisplay ready"
-      } 
-      {
         until test -f /tmp/.nestor-agent-ready; do
           echo "⏳ Waiting for nestor-agent to start..."
           sleep 1
         done
         echo "✅ service nestor-agent ready"
-      } 
+      }  
+
+      until nc -z $${HERMES_WEBUI_HOST:-ai-nestor} $${HERMES_WEBUI_PORT:-8787} || nc -z 127.0.0.1 8787; do
+          echo "⏳ Waiting for Hermes WebUI to be ready..."
+          sleep 1
+      done
       # Workaround proxy, drop after image update
-      go install github.com/vegito-app/local/proxy@main
-      sudo rm /usr/local/bin/localproxy
-      sudo ln -sf /home/debian/go/bin/proxy /usr/local/bin/localproxy
+      # go install github.com/vegito-app/local/proxy@main
+      # sudo rm /usr/local/bin/localproxy
+      # sudo ln -sf /home/debian/go/bin/proxy /usr/local/bin/localproxy
 
       # Forward lo Docker host as localhost from this container
       TARGET_HOST=ai-nestor \
@@ -136,10 +110,36 @@ services:
       localproxy &
 
       # Forward lo Docker host as localhost from this container
-      TARGET_HOST=$${HERMES_WEBUI_HOST} \
-      TARGET_PORT=$${HERMES_WEBUI_PORT} \
-      LISTEN_PORT=9797 \
+      TARGET_HOST=ai-nestor \
+      TARGET_PORT=$${OLLAMA_PORT:-8787} \
+      LISTEN_PORT=8888 \
       LISTEN_HOST=hermes.vegito.lan \
+      localproxy &
+
+      echo "🚀 Starting Hermes Dashboard..."
+
+      hermes dashboard \
+        --host 127.0.0.1 \
+        --port $${HERMES_DASHBOARD_PORT:-9119} \
+        --no-open \
+        --insecure &
+      bg_pids+=("$!")
+            
+      until nc -z 127.0.0.1 9119 ; do \
+        echo waiting Hermes Dashboard ; \
+        sleep 1 ; \
+      done
+
+      # Forward lo Docker host as localhost from this container
+      TARGET_HOST=127.0.0.1 \
+      TARGET_PORT=9119 \
+      LISTEN_PORT=9229 \
+      LISTEN_HOST=dashboard-hermes.vegito.lan \
+      localproxy &
+
+      echo "🚀 Starting Hermes Gateway..."
+
+      hermes gateway &
       localproxy &
 
       sleep infinity

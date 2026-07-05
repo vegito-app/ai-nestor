@@ -76,10 +76,33 @@ echo "✅ AI Nestor agent started successfully."
 cd ${HERMES_WEBUI_DIR:-.} && python3 bootstrap.py &
 bg_pids+=("$!")
 
-until nc -z ${HERMES_WEBUI_HOST:-127.0.0.1} ${HERMES_WEBUI_PORT:-8787} || nc -z 127.0.0.1 8787; do
-    echo "⏳ Waiting for Hermes WebUI to be ready..."
+{
+  until test -f /tmp/.dockerd-ready; do
+    echo "⏳ Waiting for dockerd to start..."
     sleep 1
-done
+  done
+  echo "✅ service dockerd ready"
+} 
+socat TCP-LISTEN:2376,fork UNIX-CONNECT:/run/user/1000/docker.sock &
+{
+  until test -f /tmp/.xdisplay-ready; do
+    echo "⏳ Waiting for desktop-x to start..."
+    sleep 1
+  done
+  echo "✅ service xdisplay ready"
+} 
+
+# hermes dashboard \
+#   --host 127.0.0.1 \
+#   --port ${HERMES_DASHBOARD_PORT} \
+#   --no-open \
+#   --insecure &
+# bg_pids+=("$!")
+      
+# until nc -z ${HERMES_WEBUI_HOST:-127.0.0.1} ${HERMES_WEBUI_PORT:-8787} || nc -z 127.0.0.1 8787; do
+#     echo "⏳ Waiting for Hermes WebUI to be ready..."
+#     sleep 1
+# done
 
 echo "✅ Hermes WebUI started successfully."
 
