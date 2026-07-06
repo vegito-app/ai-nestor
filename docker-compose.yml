@@ -98,7 +98,7 @@ services:
           sleep 1
       done
       # Workaround proxy, drop after image update
-      # go install github.com/vegito-app/local/proxy@main
+      # go install github.com/vegito-app/local/proxy@e57ffca0fce2a5382ecb3da5293e2470b932fc7f
       # sudo rm /usr/local/bin/localproxy
       # sudo ln -sf /home/debian/go/bin/proxy /usr/local/bin/localproxy
 
@@ -111,7 +111,7 @@ services:
 
       # Forward lo Docker host as localhost from this container
       TARGET_HOST=ai-nestor \
-      TARGET_PORT=$${OLLAMA_PORT:-8787} \
+      TARGET_PORT=$${VEGITO_AI_NESTOR_HERMES_PORT:-8787} \
       LISTEN_PORT=8888 \
       LISTEN_HOST=hermes.vegito.lan \
       localproxy &
@@ -134,7 +134,7 @@ services:
       TARGET_HOST=127.0.0.1 \
       TARGET_PORT=9119 \
       LISTEN_PORT=9229 \
-      LISTEN_HOST=dashboard-hermes.vegito.lan \
+      LISTEN_HOST=hermes dashboard.vegito.lan \
       localproxy &
 
       echo "🚀 Starting Hermes Gateway..."
