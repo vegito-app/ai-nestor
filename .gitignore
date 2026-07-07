@@ -1,4 +1,9 @@
 ._*
 _*
 *.make-logs
-.containers
+.containers/
+.env
+.env.local
+.env.*
+!.env.example
+!.env.vegito-app

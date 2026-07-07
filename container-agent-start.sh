@@ -28,7 +28,7 @@ bg_pids+=("$!")
     sleep 1
   done
   echo "✅ service xdisplay ready"
-} 
+}
 
 debian-dind-start.sh &
 bg_pids+=("$!")
@@ -41,7 +41,23 @@ bg_pids+=("$!")
   echo "✅ service dockerd ready"
 } 
 
-OLLAMA_LISTEN_ADDR=${OLLAMA_LISTEN_ADDR:-127.0.0.1:11434}
+socat TCP-LISTEN:2376,fork UNIX-CONNECT:/run/user/1000/docker.sock &
+
+ollama_host_ip=${OLLAMA_HOST_IP:-127.0.0.1}
+ollama_port=${OLLAMA_PORT:-11434}
+ollama_default_listen_addr=${ollama_host_ip}:${ollama_port}
+ollama_listen_addr=${OLLAMA_LISTEN_ADDR:-${ollama_default_listen_addr}}
+
+ollama_host_domain=${OLLAMA_LAN_DOMAIN:-ollama.vegito.lab}
+container_hostname=ai-nestor
+
+# Forward lo Docker host as localhost from this container
+TARGET_HOST=${container_hostname} \
+LISTEN_HOST=${ollama_host_domain} \
+TARGET_PORT=${ollama_port} \
+LISTEN_PORT=12434 \
+localproxy &
+bg_pids+=("$!")
 
 # ⚡ Start AI runtime in background
 ai-runtime-start.sh &
@@ -55,18 +71,18 @@ bg_pids+=("$!")
   echo "✅ service dockerd ready"
 } 
 
-until curl -s http://$OLLAMA_LISTEN_ADDR; do
+until curl -s http://${ollama_listen_addr}; do
     echo "⏳ Waiting for AI Nestor to be ready..."
     sleep 1
 done
 
-PORT=${PORT:-9090}
+ai_nestor_port=${PORT:-9090}
 
 # 🚀 Start Nestor
 ai-nestor serve &
 nestor_pid="$!"
 
-until nc -z ai-nestor $PORT; do
+until nc -z ai-nestor ${ai_nestor_port}; do
     echo "⏳ Waiting for Nestor to be ready..."
     sleep 1
 done
@@ -76,33 +92,53 @@ echo "✅ AI Nestor agent started successfully."
 cd ${HERMES_WEBUI_DIR:-.} && python3 bootstrap.py &
 bg_pids+=("$!")
 
-{
-  until test -f /tmp/.dockerd-ready; do
-    echo "⏳ Waiting for dockerd to start..."
-    sleep 1
-  done
-  echo "✅ service dockerd ready"
-} 
-socat TCP-LISTEN:2376,fork UNIX-CONNECT:/run/user/1000/docker.sock &
-{
-  until test -f /tmp/.xdisplay-ready; do
-    echo "⏳ Waiting for desktop-x to start..."
-    sleep 1
-  done
-  echo "✅ service xdisplay ready"
-} 
+hermes_webui_port=${HERMES_WEBUI_PORT:-8787}
+hermes_webui_host=${container_hostname}
 
-# hermes dashboard \
-#   --host 127.0.0.1 \
-#   --port ${HERMES_DASHBOARD_PORT} \
-#   --no-open \
-#   --insecure &
-# bg_pids+=("$!")
+until nc -z ${hermes_webui_host} ${hermes_webui_port}; do
+    echo "⏳ Waiting for Hermes WebUI to be ready..."
+    sleep 1
+done
+
+# # Workaround proxy, drop after image update
+# go install github.com/vegito-app/local/proxy@2570e5834a952f064078b346baf18220b3043414
+# sudo rm /usr/local/bin/localproxy
+# sudo ln -sf /home/debian/go/bin/proxy /usr/local/bin/localproxy
+
+# Forward lo Docker host as localhost from this container
+TARGET_HOST=${hermes_webui_host} \
+TARGET_PORT=${hermes_webui_port} \
+LISTEN_PORT=8888 \
+LISTEN_HOST=hermes.vegito.lab \
+localproxy &
+bg_pids+=("$!")
+
+echo "🚀 Starting Hermes Dashboard..."
+hermes_dashboard_port=${HERMES_DASHBOARD_PORT:-9119} 
+hermes dashboard \
+  --host 127.0.0.1 \
+  --port ${hermes_dashboard_port} \
+  --no-open \
+  --insecure &
+bg_pids+=("$!")
       
-# until nc -z ${HERMES_WEBUI_HOST:-127.0.0.1} ${HERMES_WEBUI_PORT:-8787} || nc -z 127.0.0.1 8787; do
-#     echo "⏳ Waiting for Hermes WebUI to be ready..."
-#     sleep 1
-# done
+until nc -z 127.0.0.1 ${hermes_dashboard_port} ; do \
+  echo waiting Hermes Dashboard ; \
+  sleep 1 ; \
+done
+
+# Forward lo Docker host as localhost from this container
+TARGET_HOST=127.0.0.1 \
+TARGET_PORT=${hermes_dashboard_port} \
+LISTEN_PORT=9229 \
+LISTEN_HOST=hermes-dashboard.vegito.lab \
+localproxy &
+bg_pids+=("$!")
+
+echo "🚀 Starting Hermes Gateway..."
+
+hermes gateway &
+bg_pids+=("$!")
 
 echo "✅ Hermes WebUI started successfully."
 
