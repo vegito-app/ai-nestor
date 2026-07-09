@@ -105,3 +105,17 @@ $(VEGITO_AI_NESTOR_OLLAMA_30B_A3B_MODELS:%:30b-a3b=vegito-ai-nestor-pull-ollama-
 vegito-ai-nestor-pull-ollama-30b-a3b-models: $(VEGITO_AI_NESTOR_OLLAMA_30B_A3B_MODELS:%:30b-a3b=vegito-ai-nestor-pull-ollama-30b-a3b-%-model)
 	@echo "All 30b-a3b models pulled successfully."
 .PHONY: vegito-ai-nestor-pull-ollama-30b-a3b-models
+
+VEGITO_LAB_OLLAMA ?= http://ollama.vegito.lab:11434
+
+vegito-ai-nestor-hermes-deepseek-create:
+	@OLLAMA_HOST=$(VEGITO_LAB_OLLAMA) ollama create hermes-deepseek-coder-v2:16b -f Modelfile.hermes-deepseek
+.PHONY: vegito-ai-nestor-hermes-deepseek-create
+
+vegito-ai-nestor-hermes-deepseek-32K-create:
+	@OLLAMA_HOST=$(VEGITO_LAB_OLLAMA) ollama create hermes-deepseek-32K-coder-v2:16b -f Modelfile.hermes-deepseek-32K
+.PHONY: vegito-ai-nestor-hermes-deepseek-32K-create
+
+vegito-ai-nestor-hermes-qwen-create:
+	@OLLAMA_HOST=$(VEGITO_LAB_OLLAMA) ollama create hermes-qwen-coder-128k -f Modelfile.hermes-qwen
+.PHONY: vegito-ai-nestor-hermes-qwen-create

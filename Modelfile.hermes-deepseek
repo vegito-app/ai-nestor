@@ -1,0 +1,4 @@
+FROM MFDoom/deepseek-coder-v2-tool-calling:16b
+
+PARAMETER num_ctx 131072
+PARAMETER num_predict 2048

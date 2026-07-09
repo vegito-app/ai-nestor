@@ -30,7 +30,7 @@ services:
       done
       sleep infinity
     dns:
-      - ${DNS_SERVER:-""}
+      - ${DNS_SERVER:-10.5.5.7}
 
     working_dir: ${PWD}
     volumes:
@@ -45,6 +45,7 @@ services:
       HERMES_WEBUI_HOST: ${HERMES_WEBUI_HOST:-ai-nestor}
       HERMES_WEBUI_PORT: ${HERMES_WEBUI_PORT:-8787}
       HERMES_WEBUI_ALLOWED_ORIGINS: ${HERMES_WEBUI_ALLOWED_ORIGINS:-}
+      HERMES_DESKTOP: ${HERMES_DESKTOP:-true}
       HERMES_DASHBOARD_PORT: ${HERMES_DASHBOARD_PORT:-9119}
       MATTERMOST_TOKEN: ${MATTERMOST_HERMES_AGENT_BOT_TOKEN:-}
       MATTERMOST_URL: ${MATTERMOST_URL:-:8065}
@@ -52,7 +53,6 @@ services:
       OPENAI_API_KEY: ${MATTERMOST_OPENAI_API_KEY:-}
       MATTERMOST_ALLOWED_USERS: ${MATTERMOST_ALLOWED_USERS:-${MATTERMOST_ADMIN_USER_ID}}
       MATTERMOST_REPLY_MODE: thread
-
       LOCAL_WORKSPACE: ${PWD}
       NVIDIA_DRIVER_CAPABILITIES: all
       NVIDIA_VISIBLE_DEVICES: all
@@ -61,7 +61,7 @@ services:
       VEGITO_AI_NESTOR_OLLAMA: ollama
       VEGITO_DOCKER_DEBIAN_DESKTOP_X_GPU_MODE: wayland
     dns:
-      - ${DNS_SERVER:-""}
+      - ${DNS_SERVER:-10.5.5.7}
     runtime: nvidia
     devices:
       - /dev/nvidia0
