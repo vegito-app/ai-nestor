@@ -1,7 +1,6 @@
 services:
   dev:
     tty: true
-    restart: unless-stopped
     image: dbndev/vegito-public:trixie-debian-golang-docker-latest
     environment:
       VEGITO_DOCKERHUB_PAT: ${VEGITO_DOCKERHUB_PAT}
@@ -38,6 +37,7 @@ services:
       # Docker socket for external Docker control
       - /var/run/docker.sock:/var/run/docker.sock
   nestor:
+    restart: unless-stopped
     image: ${VEGITO_AI_NESTOR_IMAGE_VERSION:-${VEGITO_AI_NESTOR_IMAGES_BASE_NAME}:nestor-latest}
     environment:
       AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
