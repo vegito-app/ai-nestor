@@ -27,18 +27,6 @@ mkdir -p ${NESTOR_LOGS_DIR}
 
 export NESTOR_LOGS_PATH=${NESTOR_LOGS_DIR}/nestor.log
 
-# local docker rootless cache 
-LOCAL_DOCKERD_ROOTLESS_CACHE=${HOME}/.local/share/docker
-mkdir -p $local_container_cache/dockerd
-mkdir -p ${HOME}/.local/share/
-ln -sf $local_container_cache/dockerd $LOCAL_DOCKERD_ROOTLESS_CACHE
-
-# Bash history
-BASH_HISTORY_PATH=${HOME}/.bash_history
-mkdir -p ${local_container_cache}
-rm -f $BASH_HISTORY_PATH
-ln -sfn ${local_container_cache}/.bash_history $BASH_HISTORY_PATH
-
 # Python/pip cache
 # This allows you to persist your pip configuration across container rebuilds.
 PIP_CACHE_DIR=${HOME}/.cache/pip
