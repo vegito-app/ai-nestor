@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+source ${HOME}/.bashrc.d/90-nestor.sh
+
 # Nettoyage du flag d'état à chaque arrêt
 rm -f /tmp/.nestor-agent-ready
 
@@ -89,7 +91,9 @@ done
 
 echo "✅ AI Nestor agent started successfully."
 
-cd ${HERMES_WEBUI_DIR:-.} && python3 bootstrap.py &
+cd "${HERMES_WEBUI_WORKTREE:-${HOME}/hermes-webui}"
+
+python3 bootstrap.py &
 bg_pids+=("$!")
 
 hermes_webui_port=${HERMES_WEBUI_PORT:-8787}
@@ -99,11 +103,6 @@ until nc -z ${hermes_webui_host} ${hermes_webui_port}; do
     echo "⏳ Waiting for Hermes WebUI to be ready..."
     sleep 1
 done
-
-# # Workaround proxy, drop after image update
-# go install github.com/vegito-app/local/proxy@2570e5834a952f064078b346baf18220b3043414
-# sudo rm /usr/local/bin/localproxy
-# sudo ln -sf /home/debian/go/bin/proxy /usr/local/bin/localproxy
 
 # Forward lo Docker host as localhost from this container
 TARGET_HOST=${hermes_webui_host} \

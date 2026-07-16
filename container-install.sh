@@ -27,12 +27,42 @@ mkdir -p ${NESTOR_LOGS_DIR}
 
 export NESTOR_LOGS_PATH=${NESTOR_LOGS_DIR}/nestor.log
 
+mkdir -p "${local_container_cache}/hermes-webui"
+
 # Python/pip cache
 # This allows you to persist your pip configuration across container rebuilds.
 PIP_CACHE_DIR=${HOME}/.cache/pip
 [ -d $PIP_CACHE_DIR ] && mv $PIP_CACHE_DIR ${PIP_CACHE_DIR}_back || true
 mkdir -p ${local_container_cache}/pip ${PIP_CACHE_DIR}
 ln -sf ${local_container_cache}/pip $PIP_CACHE_DIR
+
+
+# Hermes WebUI
+hermes_webui_worktree=${HERMES_WEBUI_WORKTREE:-${PWD}/.hermes-webui}
+hermes_repo=${HERMES_WEBUI_REPO:-https://github.com/nesquena/hermes-webui.git}
+hermes_commit=${HERMES_WEBUI_COMMIT:-}
+
+echo "📦 Installing hermes-webui"
+
+mkdir -p "$(dirname "${hermes_webui_worktree}")"
+
+if [ ! -d "${hermes_webui_worktree}/.git" ]; then
+    rm -rf "${hermes_webui_worktree}"
+    echo "⬇️ Cloning Hermes WebUI..."
+    git clone "${hermes_repo}" "${hermes_webui_worktree}"
+fi
+
+cd "${hermes_webui_worktree}"
+
+if [ -n "${hermes_commit}" ]; then
+    echo "📌 Checkout Hermes WebUI commit ${hermes_commit}"
+    git fetch --all --tags --prune
+    git checkout "${hermes_commit}"
+else
+    echo "📌 No HERMES_WEBUI_COMMIT specified, keeping current checkout"
+fi
+
+echo "📦 Hermes webui installation done"
 
 # Bashrc enhancements for better usability
 mkdir -p ~/.bashrc.d
@@ -44,6 +74,7 @@ cat <<EOF > ~/.bashrc.d/90-nestor.sh
 export NESTOR_HOME=${nestor_home}
 export NESTOR_CACHE=${local_container_cache}
 export NESTOR_LOGS=${NESTOR_LOGS_PATH}
+export HERMES_WEBUI_WORKTREE=${hermes_webui_worktree}
 
 # Developer-friendly aliases
 alias py='python3'

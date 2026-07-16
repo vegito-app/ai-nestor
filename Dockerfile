@@ -65,10 +65,5 @@ CMD ["nestor-agent-start.sh"]
 
 WORKDIR /home/debian
 
-# Install hermes-webui
-RUN git clone https://github.com/nesquena/hermes-webui.git hermes-webui
-
-ENV HERMES_WEBUI_DIR=/home/debian/hermes-webui
-
 HEALTHCHECK CMD /usr/local/bin/nestor-container-healthcheck.sh
 WORKDIR /workspaces/ai

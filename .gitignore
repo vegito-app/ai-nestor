@@ -7,3 +7,4 @@ _*
 .env.*
 !.env.example
 !.env.vegito-app
+.hermes-webui
