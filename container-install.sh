@@ -18,23 +18,22 @@ trap check_success EXIT
 
 echo "🚀 Starting Nestor installation..."
 
-# Local Container Cache
-local_container_cache=${VEGITO_AI_NESTOR_CONTAINER_CACHE:-${LOCAL_DIR:-${PWD}}/.containers/nestor}
-mkdir -p $local_container_cache
+container_data=${CONTAINER_DATA:-${PWD}/.containers/nestor}
+mkdir -p $container_data
 
-NESTOR_LOGS_DIR=${NESTOR_LOGS_DIR:-${local_container_cache}}/logs
+NESTOR_LOGS_DIR=${NESTOR_LOGS_DIR:-${container_data}}/logs
 mkdir -p ${NESTOR_LOGS_DIR}
 
 export NESTOR_LOGS_PATH=${NESTOR_LOGS_DIR}/nestor.log
 
-mkdir -p "${local_container_cache}/hermes-webui"
+mkdir -p "${container_data}/hermes-webui"
 
 # Python/pip cache
 # This allows you to persist your pip configuration across container rebuilds.
 PIP_CACHE_DIR=${HOME}/.cache/pip
 [ -d $PIP_CACHE_DIR ] && mv $PIP_CACHE_DIR ${PIP_CACHE_DIR}_back || true
-mkdir -p ${local_container_cache}/pip ${PIP_CACHE_DIR}
-ln -sf ${local_container_cache}/pip $PIP_CACHE_DIR
+mkdir -p ${container_data}/pip ${PIP_CACHE_DIR}
+ln -sf ${container_data}/pip $PIP_CACHE_DIR
 
 
 # Hermes WebUI
@@ -72,7 +71,7 @@ nestor_home=${VEGITO_AI_NESTOR_DIR:-${PWD}}
 cat <<EOF > ~/.bashrc.d/90-nestor.sh
 # Environment variables
 export NESTOR_HOME=${nestor_home}
-export NESTOR_CACHE=${local_container_cache}
+export NESTOR_CACHE=${container_data}
 export NESTOR_LOGS=${NESTOR_LOGS_PATH}
 export HERMES_WEBUI_WORKTREE=${hermes_webui_worktree}
 

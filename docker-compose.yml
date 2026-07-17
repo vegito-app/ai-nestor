@@ -57,7 +57,7 @@ services:
       TERMINAL_ENV: ${HERMES_MATTERMOST_TERMINAL_ENV:-local}
       VEGITO_AI_NESTOR_OLLAMA: ollama
     dns:
-      - ${DNS_SERVER:-10.5.5.7}
+      - ${DNS_SERVER:-1.1.1.1}
     runtime: nvidia
     devices:
       - /dev/nvidia0
