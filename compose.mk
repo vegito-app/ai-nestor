@@ -1,87 +1,81 @@
-VEGITO_AI_NESTOR_DOCKER_COMPOSE ?= docker compose \
+NESTOR_DOCKER_COMPOSE ?= docker compose \
     -f $(CURDIR)/docker-compose.yml
 
-VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES ?= nestor 
+NESTOR_DOCKER_COMPOSE_SERVICES ?= nestor 
 
-vegito-ai-nestor-container-config-show:
+nestor-container-config-show:
 	@echo "📦 Showing container configuration..."
-	$(VEGITO_AI_NESTOR_DOCKER_COMPOSE) config
-.PHONY: vegito-ai-nestor-container-config-show
+	$(NESTOR_DOCKER_COMPOSE) config
+.PHONY: nestor-container-config-show
 
-VEGITO_AI_NESTOR_CONTAINER_EXEC ?= $(VEGITO_AI_NESTOR_DOCKER_COMPOSE) exec nestor
+NESTOR_CONTAINER_EXEC ?= $(NESTOR_DOCKER_COMPOSE) exec nestor
 
-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES):
+$(NESTOR_DOCKER_COMPOSE_SERVICES):
 	@echo "⬆︎ Bringing up container for $(@:%=%)..."
-	@$(MAKE) $(@:%=vegito-ai-%-container-up)
-.PHONY: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES)
+	@$(MAKE) $(@:%=%-container-up)
+.PHONY: $(NESTOR_DOCKER_COMPOSE_SERVICES)
 
-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-rm): 
-	@echo "🗑️  Removing container for $(@:vegito-ai-%-container-rm=%)..."
+$(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-rm): 
+	@echo "🗑️  Removing container for $(@:%-container-rm=%)..."
 	@$(MAKE) $(@:%-rm=%-stop)
-	@$(VEGITO_AI_NESTOR_DOCKER_COMPOSE) rm -f $(@:vegito-ai-%-container-rm=%)
-.PHONY: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-rm)
+	@$(NESTOR_DOCKER_COMPOSE) rm -f $(@:%-container-rm=%)
+.PHONY: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-rm)
 
-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-start):
-	@echo "▶️ Starting $(@:vegito-ai-%-container-start=%)..."
-	@-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE) start $(@:vegito-ai-%-container-start=%) 2>/dev/null
-.PHONY: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-start)
+$(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-start):
+	@echo "▶️ Starting $(@:%-container-start=%)..."
+	@-$(NESTOR_DOCKER_COMPOSE) start $(@:%-container-start=%) 2>/dev/null
+.PHONY: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-start)
 
-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-stop):
-	@echo "🛑 Stopping $(@:vegito-ai-%-container-stop=%)..."
-	@-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE) stop $(@:vegito-ai-%-container-stop=%) 2>/dev/null
-.PHONY: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-stop)
+$(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-stop):
+	@echo "🛑 Stopping $(@:%-container-stop=%)..."
+	@-$(NESTOR_DOCKER_COMPOSE) stop $(@:%-container-stop=%) 2>/dev/null
+.PHONY: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-stop)
 
-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-logs):
-	@echo "🗒️ Showing logs for $(@:vegito-ai-%-container-logs=%)..."
-	@$(VEGITO_AI_NESTOR_DOCKER_COMPOSE) logs $(@:vegito-ai-%-container-logs=%)
-.PHONY: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-logs)
+$(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-logs):
+	@echo "🗒️ Showing logs for $(@:%-container-logs=%)..."
+	@$(NESTOR_DOCKER_COMPOSE) logs $(@:%-container-logs=%)
+.PHONY: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-logs)
 
-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-logs-f):
-	@echo "📝 Following logs for $(@:vegito-ai-%-container-logs-f=%)..."
-	@$(VEGITO_AI_NESTOR_DOCKER_COMPOSE) logs --follow $(@:vegito-ai-%-container-logs-f=%)
-.PHONY: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-logs-f)
+$(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-logs-f):
+	@echo "📝 Following logs for $(@:%-container-logs-f=%)..."
+	@$(NESTOR_DOCKER_COMPOSE) logs --follow $(@:%-container-logs-f=%)
+.PHONY: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-logs-f)
 
-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-sh):
-	@echo "💻 Opening bash shell for $(@:vegito-ai-%-container-sh=%)..."
-	@$(VEGITO_AI_NESTOR_DOCKER_COMPOSE) exec $(@:vegito-ai-%-container-sh=%) bash
-.PHONY: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-container-sh)
+$(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-sh):
+	@echo "💻 Opening bash shell for $(@:%-container-sh=%)..."
+	@$(NESTOR_DOCKER_COMPOSE) exec $(@:%-container-sh=%) bash
+.PHONY: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-container-sh)
 
-$(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-image-pull):
-	@echo "⬇︎ Pulling image for $(@:vegito-ai-%-image-pull=%)..."
-	@$(VEGITO_AI_NESTOR_DOCKER_COMPOSE) pull $(@:vegito-ai-%-image-pull=%)
-.PHONY: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-image-pull)
+$(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull):
+	@echo "⬇︎ Pulling image for $(@:%-image-pull=%)..."
+	@$(NESTOR_DOCKER_COMPOSE) pull $(@:%-image-pull=%)
+.PHONY: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull)
 
-vegito-ai-nestor-docker-images-pull: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-%-image-pull) vegito-ai-nestor-dev-container-image-pull
-.PHONY: vegito-ai-nestor-docker-images-pull
+nestor-docker-compose-images-pull: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull)
+.PHONY: nestor-docker-compose-images-pull
 
-vegito-ai-nestor-docker-compose-images-pull: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-nestor-%-image-pull)
-.PHONY: vegito-ai-nestor-docker-compose-images-pull
-
-vegito-ai-nestor-docker-compose-images-pull-parallel: 
+nestor-docker-compose-images-pull-parallel: 
 	@echo "⬇︎ Pulling all local docker compose images..."
-	@$(MAKE) -j vegito-ai-nestor-docker-compose-images-pull
-.PHONY: vegito-ai-nestor-docker-compose-images-pull-parallel
+	@$(MAKE) -j nestor-docker-compose-images-pull
+.PHONY: nestor-docker-compose-images-pull-parallel
 
-vegito-ai-nestor-docker-compose-images-pull: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-nestor-%-image-pull)
-.PHONY: vegito-ai-nestor-docker-compose-images-pull
+nestor-docker-compose-images-pull: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull)
+.PHONY: nestor-docker-compose-images-pull
 
-vegito-ai-nestor-docker-compose-images-push: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-nestor-%-image-push) vegito-ai-nestor-dev-container-image-push
-.PHONY: vegito-ai-nestor-docker-compose-images-push
+nestor-docker-compose-images-push: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-push) nestor-dev-docker-image-push
+.PHONY: nestor-docker-compose-images-push
 
-vegito-ai-nestor-docker-compose-network-rm-dev: 
+nestor-docker-compose-network-rm-dev: 
 	@echo "🗑️  Removing the docker network used"
 	@-docker network rm $(COMPOSE_PROJECT_NAME)_dev
-.PHONY: vegito-ai-nestor-docker-compose-network-rm-dev
+.PHONY: nestor-docker-compose-network-rm-dev
 
-vegito-ai-nestor-dev-images-pull: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-nestor-%-image-pull)
-.PHONY: vegito-ai-nestor-dev-images-pull
+nestor-containers-up: $(NESTOR_DOCKER_COMPOSE_SERVICES)
+.PHONY: nestor-containers-up
 
-vegito-ai-nestor-containers-up: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES)
-.PHONY: vegito-ai-nestor-containers-up
+nestor-containers-rm: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=nestor-%-container-rm)
+.PHONY: nestor-containers-rm
 
-vegito-ai-nestor-containers-rm: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-nestor-%-container-rm)
-.PHONY: vegito-ai-nestor-containers-rm
-
-vegito-ai-nestor-containers-logs: $(VEGITO_AI_NESTOR_DOCKER_COMPOSE_SERVICES:%=vegito-ai-nestor-%-container-logs)
-.PHONY: vegito-ai-nestor-containers-logs
+nestor-containers-logs: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=nestor-%-container-logs)
+.PHONY: nestor-containers-logs
 

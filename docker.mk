@@ -1,93 +1,100 @@
 GOOGLE_CLOUD_DOCKER_REGISTRY ?= $(GOOGLE_CLOUD_REGION)-docker.pkg.devs
 GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY ?= $(GOOGLE_CLOUD_DOCKER_REGISTRY)/$(GOOGLE_CLOUD_PROJECT_ID)
 
-VEGITO_DOCKER_IMAGES_BASE ?= vegito
+NESTOR_DOCKER_IMAGES_BASE ?= vegito
 
-export VEGITO_PRIVATE_REPOSITORY ?= $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)/docker-repository-private
+export NESTOR_CACHE_REPOSITORY ?= $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)/docker-repository-cache
+export NESTOR_CACHE_IMAGES_BASE ?= $(NESTOR_CACHE_REPOSITORY)/$(NESTOR_DOCKER_IMAGES_BASE)
 
-export VEGITO_CACHE_REPOSITORY ?= $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)/docker-repository-cache
-export VEGITO_CACHE_IMAGES_BASE ?= $(VEGITO_CACHE_REPOSITORY)/$(VEGITO_DOCKER_IMAGES_BASE)
+export NESTOR_PUBLIC_REPOSITORY ?= $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)/docker-repository-public
+export NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME ?= $(NESTOR_PUBLIC_REPOSITORY)/$(NESTOR_DOCKER_IMAGES_BASE)
 
-export VEGITO_PUBLIC_REPOSITORY ?= $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)/docker-repository-public
-export VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME ?= $(VEGITO_PUBLIC_REPOSITORY)/$(VEGITO_DOCKER_IMAGES_BASE)
+export NESTOR_PRIVATE_REPOSITORY ?= $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)/docker-repository-private
+export NESTOR_DOCKER_PRIVATE_IMAGES_BASE_NAME ?= $(NESTOR_PRIVATE_REPOSITORY)/$(NESTOR_DOCKER_IMAGES_BASE)
 
-export VEGITO_PRIVATE_REPOSITORY ?= $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)/docker-repository-private
-export VEGITO_DOCKER_PRIVATE_IMAGES_BASE_NAME ?= $(VEGITO_PRIVATE_REPOSITORY)/$(VEGITO_DOCKER_IMAGES_BASE)
+ENABLE_LOCAL_CACHE ?= $(NESTOR_DOCKER_BUILD_ENABLE_LOCAL_CACHE)
 
-ENABLE_LOCAL_CACHE ?= $(VEGITO_DOCKER_BUILD_ENABLE_LOCAL_CACHE)
-
-vegito-docker-login-gcr: gcloud-auth-docker
+nestor-docker-login-gcr: gcloud-auth-docker
 	@echo "Logging into $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)"
 	@docker login $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)
-.PHONY: vegito-docker-login-gcr
+.PHONY: nestor-docker-login-gcr
 
-VEGITO_DOCKER_REGISTRIES ?= # gcr dockerhub
+nestor-docker-login-dockerhub:
+	@echo "Logging into Docker Hub"
+	@printf '%s' "$$VEGITO_DOCKERHUB_PAT" | docker login \
+	  --username "$$VEGITO_DOCKERHUB_USERNAME" \
+	  --password-stdin
+.PHONY: nestor-docker-login-dockerhub
 
-vegito-docker-login: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-login-%)
-	@echo "🔐 Logged into: $(VEGITO_DOCKER_REGISTRIES)"
-.PHONY: vegito-docker-login
+NESTOR_DOCKER_REGISTRIES ?= dockerhub # gcr 
 
-vegito-docker-sock:
+nestor-docker-login: $(NESTOR_DOCKER_REGISTRIES:%=nestor-docker-login-%)
+	@echo "🔐 Logged into: $(NESTOR_DOCKER_REGISTRIES)"
+.PHONY: nestor-docker-login
+
+nestor-docker-sock:
 	@echo "🔨  Enabling docker.sock"
 	@sudo chmod o+rw /var/run/docker.sock
-.PHONY: vegito-docker-sock
+.PHONY: nestor-docker-sock
 
-vegito-docker-clean: 
+nestor-docker-clean: 
 	@echo "🧹 Cleaning up Docker..."
 	@docker system prune --all --force
-.PHONY: vegito-docker-clean
+.PHONY: nestor-docker-clean
 
 # Groups are used to manage the build process. 
 # If an image is built in a group, all images in that group are built together.
-VEGITO_DOCKER_BUILDX_BUILD_GROUPS ?= \
-  dockerhub \
-  runners
+NESTOR_DOCKER_BUILDX_BUILD_GROUPS ?= \
+  applications
 
 # Build all images (dev)
 # In this variant, images are built and loaded into the local Docker daemon.
 # The build does not push images to a remote registry.
-vegito-docker-images: $(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images)
-.PHONY: vegito-docker-images
+nestor-docker-images: $(NESTOR_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images)
+.PHONY: nestor-docker-images
 
-$(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images): vegito-docker-buildx-setup
-	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:%-docker-images=%)
-	@$(VEGITO_DOCKER_BUILDX_BAKE) --load $(@:%-docker-images=%)
-.PHONY: $(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images)
+$(NESTOR_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images): nestor-docker-buildx-setup
+	@$(NESTOR_DOCKER_BUILDX_BAKE) --print $(@:%-docker-images=vegito-nestor-%)
+	@$(NESTOR_DOCKER_BUILDX_BAKE) --load $(@:%-docker-images=vegito-nestor-%)
+.PHONY: $(NESTOR_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images)
 
-vegito-docker-images-multi-registry-release: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-images-%-release)
+nestor-docker-images-multi-registry-release: $(NESTOR_DOCKER_REGISTRIES:%=nestor-docker-images-%-release)
 	@echo "✅ DevBuilt local images tagged for all registries successfully. No push performed."
-.PHONY: vegito-docker-images-multi-registry-release
+.PHONY: nestor-docker-images-multi-registry-release
 
-vegito-docker-images-gcr-release: vegito-docker-images-release
-.PHONY: vegito-docker-images-gcr-release
+nestor-docker-images-dockerhub-release: nestor-docker-images-ci
+.PHONY: $(NESTOR_DOCKER_REGISTRIES:%=nestor-docker-images-%-release)
+
+nestor-docker-images-gcr-release: 
+	@$(MAKE) nestor-docker-images-ci \
+		NESTOR_PUBLIC_REPOSITORY=$(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)/docker-repository-public
+.PHONY: $(NESTOR_DOCKER_REGISTRIES:%=nestor-docker-images-%-release)
 
 # Build all images (CI)
 # In this variant, images are built and pushed to the remote registry.
-vegito-docker-images-ci: $(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images-ci)
-.PHONY: vegito-docker-images-ci
+nestor-docker-images-ci: $(NESTOR_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images-ci)
+.PHONY: nestor-docker-images-ci
 
-$(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images-ci): vegito-docker-buildx-setup
-	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:%-docker-images-ci=%-ci)
-	@$(VEGITO_DOCKER_BUILDX_BAKE) --push $(@:%-docker-images-ci=%-ci)
-.PHONY: $(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images-ci)
+$(NESTOR_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images-ci): nestor-docker-buildx-setup
+	@$(NESTOR_DOCKER_BUILDX_BAKE) --print $(@:%-docker-images-ci=vegito-nestor-%-ci)
+	@$(NESTOR_DOCKER_BUILDX_BAKE) --push $(@:%-docker-images-ci=vegito-nestor-%-ci)
+.PHONY: $(NESTOR_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-images-ci)
 
-vegito-docker-images-multi-registry-release-ci: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-images-%-release-ci)
+nestor-docker-images-multi-registry-release-ci: $(NESTOR_DOCKER_REGISTRIES:%=nestor-docker-images-%-release-ci)
 	@echo "✅ CI Built and pushed images to all registries successfully."
-.PHONY: vegito-docker-images-multi-registry-release-ci
+.PHONY: nestor-docker-images-multi-registry-release-ci
 
-vegito-docker-images-gcr-release-ci: vegito-docker-images-release-ci
-.PHONY: vegito-docker-gcr-images-ci
 
-vegito-docker-group-tags-list-ci: $(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-group-tags-list-ci)
-.PHONY: vegito-docker-group-tags-list-ci
+nestor-docker-group-tags-list-ci: $(NESTOR_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-group-tags-list-ci)
+.PHONY: nestor-docker-group-tags-list-ci
 
-$(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-group-tags-list-ci):
-	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:%-docker-group-tags-list-ci=%-ci) | jq -r '.target | to_entries[] | .value.tags[]'
-.PHONY: $(VEGITO_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-group-tags-list-ci)
+$(NESTOR_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-group-tags-list-ci):
+	@$(NESTOR_DOCKER_BUILDX_BAKE) --print $(@:%-docker-group-tags-list-ci=vegito-nestor-%-ci) | jq -r '.target | to_entries[] | .value.tags[]'
+.PHONY: $(NESTOR_DOCKER_BUILDX_BUILD_GROUPS:%=%-docker-group-tags-list-ci)
 
-vegito-docker-build-tags-list-ci-md:
+nestor-docker-build-tags-list-ci-md:
 	@echo "### 🐳 Docker Images Built (excluding latest):"
-	@set -e; for group in $(VEGITO_DOCKER_BUILDX_BUILD_GROUPS); do \
+	@set -e; for group in $(NESTOR_DOCKER_BUILDX_BUILD_GROUPS); do \
 	  echo "#### Group: '$$group'" ; \
 	 $(MAKE) $$group-docker-group-tags-list-ci \
 	 | grep -vE 'latest$$' \
@@ -95,81 +102,81 @@ vegito-docker-build-tags-list-ci-md:
 	 | sed 's/^/- /' || echo "_no tags for group '$$group'_" ; \
 	  echo "" ; \
 	done
-.PHONY: vegito-docker-build-tags-list-ci-md
+.PHONY: nestor-docker-build-tags-list-ci-md
 
-VEGITO_DOCKER_BUILDX_NAME ?= vegito-project-builder
-VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME ?= mac-arm
+NESTOR_DOCKER_BUILDX_NAME ?= vegito-project-builder
+NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME ?= mac-arm
 
-VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT ?= tcp://10.5.5.2:23751
+NESTOR_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT ?= tcp://10.5.5.2:23751
 
 # Ajout d'un context docker distant pour le Mac
-vegito-docker-context-arm:
-	@echo "🔨  Creating buildx context $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)"
-	@docker context inspect $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
-	docker context create $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) --docker "host=$(VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT)"
-.PHONY: vegito-docker-context-arm
+nestor-docker-context-arm:
+	@echo "🔨  Creating buildx context $(NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME)"
+	@docker context inspect $(NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
+	docker context create $(NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME) --docker "host=$(NESTOR_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT)"
+.PHONY: nestor-docker-context-arm
 
-vegito-docker-context-arm-rm:
-	@echo "🔨  Removing buildx context $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)"
-	@docker context rm $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) || true
-.PHONY: vegito-docker-context-arm-rm
+nestor-docker-context-arm-rm:
+	@echo "🔨  Removing buildx context $(NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME)"
+	@docker context rm $(NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME) || true
+.PHONY: nestor-docker-context-arm-rm
 
-vegito-docker-clean-all:
+nestor-docker-clean-all:
 	@$(MAKE) -j \
-	  vegito-docker-clean \
-	  vegito-docker-buildx-clean \
-	  vegito-docker-buildx-cache-clean
-.PHONY: vegito-docker-clean-all
+	  nestor-docker-clean \
+	  nestor-docker-buildx-clean \
+	  nestor-docker-buildx-cache-clean
+.PHONY: nestor-docker-clean-all
 
-VEGITO_DOCKER_BUILDX_ENABLE_RAM_BUILDER ?= false
+NESTOR_DOCKER_BUILDX_ENABLE_RAM_BUILDER ?= false
 
-ifeq ($(VEGITO_DOCKER_BUILDX_ENABLE_RAM_BUILDER),true)
-VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS += memory=20g
+ifeq ($(NESTOR_DOCKER_BUILDX_ENABLE_RAM_BUILDER),true)
+NESTOR_DOCKER_BUILDX_CREATE_DRIVER_OPTS += memory=20g
 endif
 
-VEGITO_DOCKER_BUILDX_ENABLE_MAC_BUILDER ?= false
+NESTOR_DOCKER_BUILDX_ENABLE_MAC_BUILDER ?= false
 
-vegito-docker-buildx-setup:
-	@echo "🔨  Creating buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
-	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
+nestor-docker-buildx-setup:
+	@echo "🔨  Creating buildx context $(NESTOR_DOCKER_BUILDX_NAME)"
+	@docker buildx inspect $(NESTOR_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
 	  docker context use default && \
 	  docker buildx create \
-	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
+	    --name $(NESTOR_DOCKER_BUILDX_NAME) \
 	    --driver docker-container \
 	    --use \
-	    $(VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%") \
+	    $(NESTOR_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%") \
 	    --platform linux/arm64 \
 	    --platform linux/amd64; \
 	}
-ifeq ($(VEGITO_DOCKER_BUILDX_ENABLE_MAC_BUILDER),true)
-	@$(MAKE) vegito-docker-context-arm
-	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) | grep $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
+ifeq ($(NESTOR_DOCKER_BUILDX_ENABLE_MAC_BUILDER),true)
+	@$(MAKE) nestor-docker-context-arm
+	@docker buildx inspect $(NESTOR_DOCKER_BUILDX_NAME) | grep $(NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
 	  docker buildx create \
 	    --append \
-	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
-	    $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) \
+	    --name $(NESTOR_DOCKER_BUILDX_NAME) \
+	    $(NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME) \
 	    --platform linux/arm64
 endif
 	@docker buildx inspect --bootstrap
-.PHONY: vegito-docker-buildx-setup
+.PHONY: nestor-docker-buildx-setup
 
-vegito-docker-buildx-rm:
-	@echo "🔨  Removing buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
-	@-docker buildx rm $(VEGITO_DOCKER_BUILDX_NAME)
-.PHONY: vegito-docker-buildx-rm
+nestor-docker-buildx-rm:
+	@echo "🔨  Removing buildx context $(NESTOR_DOCKER_BUILDX_NAME)"
+	@-docker buildx rm $(NESTOR_DOCKER_BUILDX_NAME)
+.PHONY: nestor-docker-buildx-rm
 
-vegito-docker-buildx-clean:
+nestor-docker-buildx-clean:
 	@echo "🧹 Cleaning up Docker Buildx cache..."
 	@docker buildx prune --all --force
-.PHONY: vegito-docker-buildx-clean
+.PHONY: nestor-docker-buildx-clean
 
-vegito-docker-buildx-cache-clean: 
+nestor-docker-buildx-cache-clean: 
 	@echo "🧹 Cleaning up Docker Buildx cache..."
 	@bash -c '\
-	  for i in $$(find . -name "vegito-docker-buildx-cache" -type d) ; do \
+	  for i in $$(find . -name "nestor-docker-buildx-cache" -type d) ; do \
 	    echo $$i ; \
 	    echo Removing $$(du -sh $$i) ; \
 		rm -rf $$i ; \
 	  done \
 	'
-.PHONY: vegito-docker-buildx-cache-clean
+.PHONY: nestor-docker-buildx-cache-clean

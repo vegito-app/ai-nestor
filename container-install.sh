@@ -66,7 +66,7 @@ echo "📦 Hermes webui installation done"
 # Bashrc enhancements for better usability
 mkdir -p ~/.bashrc.d
 
-nestor_home=${VEGITO_AI_NESTOR_DIR:-${PWD}}
+nestor_home=${NESTOR_DIR:-${PWD}}
 
 cat <<EOF > ~/.bashrc.d/90-nestor.sh
 # Environment variables

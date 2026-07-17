@@ -38,7 +38,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
   nestor:
     restart: unless-stopped
-    image: ${VEGITO_AI_NESTOR_IMAGE_VERSION:-${VEGITO_AI_NESTOR_IMAGES_BASE_NAME}:nestor-latest}
+    image: ${NESTOR_IMAGE_VERSION:-${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest}
     environment:
       AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
       DOCKER_HOST: unix:///run/user/1000/docker.sock
@@ -55,7 +55,7 @@ services:
       OPENAI_API_KEY: ${HERMES_MATTERMOST_OPENAI_API_KEY:-}
       ROOT_DOCKER_HOST: unix:///var/run/docker.sock
       TERMINAL_ENV: ${HERMES_MATTERMOST_TERMINAL_ENV:-local}
-      VEGITO_AI_NESTOR_OLLAMA: ollama
+      NESTOR_OLLAMA: ollama
     dns:
       - ${DNS_SERVER:-1.1.1.1}
     runtime: nvidia
@@ -64,10 +64,10 @@ services:
     working_dir: ${PWD}
     shm_size: "8gb"
     ports:
-      - "${VEGITO_AI_NESTOR_DESKTOP_XPRA:-59110}:5901/tcp" # Xpra
-      - "${VEGITO_AI_NESTOR_OLLAMA_PORT:-11434}:12434/tcp" # Ollama API
-      - "${VEGITO_AI_NESTOR_HERMES_PORT:-8787}:8888/tcp" # Hermes web UI
-      - "${VEGITO_AI_NESTOR_HERMES_DASHBOARD_PORT:-9119}:9229/tcp" # Hermes dashboard
+      - "${NESTOR_DESKTOP_XPRA:-59110}:5901/tcp" # Xpra
+      - "${NESTOR_OLLAMA_PORT:-11434}:12434/tcp" # Ollama API
+      - "${NESTOR_HERMES_PORT:-8787}:8888/tcp" # Hermes web UI
+      - "${NESTOR_HERMES_DASHBOARD_PORT:-9119}:9229/tcp" # Hermes dashboard
     volumes:
       - /workspaces:/workspaces
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
@@ -90,21 +90,21 @@ services:
           - ai-nestor
 
   robotframework:
-    image: ${VEGITO_AI_NESTOR_TESTS_IMAGE_LATEST:-${VEGITO_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest}
+    image: ${NESTOR_TESTS_IMAGE_LATEST:-${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest}
     environment:
       LOCAL_ROBOTFRAMEWORK_TESTS_DIR: ${PWD}/server/tests
       LOCAL_ROBOTFRAMEWORK_TESTS_OUTPUT_DIR: ${PWD}/server/tests/output
-      VEGITO_AI_NESTOR_URL_DEBUG: http://dev:8888
-      VEGITO_AI_NESTOR_URL: http://vegito-payment-server:8080
+      NESTOR_URL_DEBUG: http://dev:8888
+      NESTOR_URL: http://vegito-payment-server:8080
     working_dir: ${PWD}/server/tests
 
-  vegito-ai-nestor-tests:
+  nestor-tests:
     tty: true
-    image: ${VEGITO_AI_NESTOR_TESTS_IMAGE_VERSION:-${VEGITO_PUBLIC_REPOSITORY}/ai-nestor:tests-latest}
+    image: ${NESTOR_TESTS_IMAGE_VERSION:-${NESTOR_PUBLIC_REPOSITORY}/ai-nestor:tests-latest}
     environment:
       LOCAL_ROBOTFRAMEWORK_TESTS_DIR: ${PWD}/tests
       LOCAL_WORKSPACE: ${PWD}
-      VEGITO_AI_NESTOR_URL: http://ai-nestor:9090
+      NESTOR_URL: http://ai-nestor:9090
     volumes:
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
     working_dir: ${PWD}/nestor/tests

@@ -7,7 +7,7 @@ Library           RequestsLibrary
 Suite Setup       Create Session To Nestor
 
 *** Variables ***
-${BASE_URL}       %{VEGITO_AI_NESTOR_BASE_URL=http://nestor:11111}
+${BASE_URL}       %{NESTOR_BASE_URL=http://nestor:11111}
 
 *** Keywords ***
 Create Session To Nestor

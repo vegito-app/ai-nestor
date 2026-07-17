@@ -14,7 +14,7 @@ ifeq ($(UNAME_M), aarch64)
 endif
 
 AI_NESTOR_GO_MODULES ?= \
-	$(VEGITO_AI_NESTOR_DIR)
+	$(NESTOR_DIR)
 
 nestor-go-mod-tidy: $(AI_NESTOR_GO_MODULES:%=nestor-go-%-mod-tidy)
 .PHONY: nestor-go-mod-tidy
