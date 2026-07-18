@@ -1,5 +1,6 @@
 NESTOR_DOCKER_COMPOSE ?= docker compose \
-    -f $(CURDIR)/docker-compose.yml
+    -f $(CURDIR)/docker-compose.yml \
+    -f $(CURDIR)/docker-compose-dev.yml
 
 NESTOR_DOCKER_COMPOSE_SERVICES ?= nestor 
 

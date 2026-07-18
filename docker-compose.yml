@@ -1,41 +1,9 @@
+networks:
+  # Global AI-network
+  ai-nestor:
+    external: true
+    name: ai-nestor
 services:
-  dev:
-    tty: true
-    image: dbndev/vegito-public:trixie-debian-golang-docker-latest
-    environment:
-      VEGITO_DOCKERHUB_PAT: ${VEGITO_DOCKERHUB_PAT}
-      VEGITO_DOCKERHUB_USERNAME: ${VEGITO_DOCKERHUB_USERNAME}
-      LOCAL_WORKSPACE: ${PWD}
-      COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-vegito-ai-nestor}
-      GCLOUD: gcloud
-      VEGITO_DOCKER_BUILD_ENABLE_LOCAL_CACHE: ${VEGITO_DOCKER_BUILD_ENABLE_LOCAL_CACHE:-false}
-    networks:
-      dev:
-        aliases:
-          - devcontainer
-      ai-nestor:
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:2375/_ping" ]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-    command: |
-      socat TCP-LISTEN:2375,fork UNIX-CONNECT:/var/run/docker.sock &
-      bg_pids+=("$!")
-      # Wait for the background process to be ready
-      while ! nc -z localhost 2375; do
-        echo "⏳ Waiting for Docker to be ready..."
-        sleep 1
-      done
-      sleep infinity
-    dns:
-      - ${DNS_SERVER:-10.5.5.7}
-
-    working_dir: ${PWD}
-    volumes:
-      - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
-      # Docker socket for external Docker control
-      - /var/run/docker.sock:/var/run/docker.sock
   nestor:
     restart: unless-stopped
     image: ${NESTOR_IMAGE_VERSION:-${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest}
@@ -47,7 +15,8 @@ services:
       HERMES_WEBUI_HOST: ai-nestor
       HERMES_WEBUI_PORT: 8787
       LOCAL_WORKSPACE: ${PWD}
-      MATTERMOST_ALLOWED_USERS: ${HERMES_MATTERMOST_ALLOWED_USERS:-${MATTERMOST_ADMIN_USER_ID}}
+      MATTERMOST_ADMIN_USER_ID: ${HERMES_MATTERMOST_ADMIN_USER_ID:-}
+      MATTERMOST_ALLOWED_USERS: ${HERMES_MATTERMOST_ALLOWED_USERS:-${HERMES_MATTERMOST_ADMIN_USER_ID}}
       MATTERMOST_REPLY_MODE: ${HERMES_MATTERMOST_REPLY_MODE:-thread}
       MATTERMOST_TOKEN: ${HERMES_MATTERMOST_AGENT_BOT_TOKEN:-}
       MATTERMOST_URL: ${HERMES_MATTERMOST_URL:-:8065}
@@ -56,8 +25,6 @@ services:
       ROOT_DOCKER_HOST: unix:///var/run/docker.sock
       TERMINAL_ENV: ${HERMES_MATTERMOST_TERMINAL_ENV:-local}
       NESTOR_OLLAMA: ollama
-    dns:
-      - ${DNS_SERVER:-1.1.1.1}
     runtime: nvidia
     devices:
       - /dev/nvidia0
@@ -76,47 +43,18 @@ services:
     privileged: true
     env_file:
       - ${ENV_FILE:-.env}
-
     networks:
-      # Global AI-Network
       ai-nestor:
         aliases:
           - ai-nestor
           - ollama
           - hermes
-      # Local dev network
-      dev:
-        aliases:
-          - ai-nestor
-
-  robotframework:
-    image: ${NESTOR_TESTS_IMAGE_LATEST:-${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest}
-    environment:
-      LOCAL_ROBOTFRAMEWORK_TESTS_DIR: ${PWD}/server/tests
-      LOCAL_ROBOTFRAMEWORK_TESTS_OUTPUT_DIR: ${PWD}/server/tests/output
-      NESTOR_URL_DEBUG: http://dev:8888
-      NESTOR_URL: http://vegito-payment-server:8080
-    working_dir: ${PWD}/server/tests
-
-  nestor-tests:
-    tty: true
-    image: ${NESTOR_TESTS_IMAGE_VERSION:-${NESTOR_PUBLIC_REPOSITORY}/ai-nestor:tests-latest}
-    environment:
-      LOCAL_ROBOTFRAMEWORK_TESTS_DIR: ${PWD}/tests
-      LOCAL_WORKSPACE: ${PWD}
-      NESTOR_URL: http://ai-nestor:9090
-    volumes:
-      - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
-    working_dir: ${PWD}/nestor/tests
-    networks:
-      dev:
-        aliases:
-          - application-tests
-
-networks:
-  dev:
-    driver: bridge
-  # Global AI-network
-  ai-nestor:
-    external: true
-    name: ai-nestor
+    dns:
+      - ${DNS_SERVER:-1.1.1.1}
+    # Workaround. 
+    # Waiting OIDC SSRF Issue resolution
+    # https://github.com/nesquena/hermes-webui/issues/6136
+    # TODO Remove when internal DNS_SERVER=10.5.5.7 can be used :
+    # - Extra host to the container to resolve the internal DNS unavailable
+    extra_hosts:
+      - "chat.vegito.app=10.5.5.7"
