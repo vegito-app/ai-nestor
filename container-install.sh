@@ -35,11 +35,10 @@ PIP_CACHE_DIR=${HOME}/.cache/pip
 mkdir -p ${container_data}/pip ${PIP_CACHE_DIR}
 ln -sf ${container_data}/pip $PIP_CACHE_DIR
 
-
 # Hermes WebUI
 hermes_webui_worktree=${HERMES_WEBUI_WORKTREE:-${PWD}/.hermes-webui}
-hermes_repo=${HERMES_WEBUI_REPO:-https://github.com/nesquena/hermes-webui.git}
-hermes_commit=${HERMES_WEBUI_COMMIT:-}
+hermes_webui_repo=${HERMES_WEBUI_REPO:-https://github.com/nesquena/hermes-webui.git}
+hermes_webui_commit=${HERMES_WEBUI_COMMIT:-}
 
 echo "📦 Installing hermes-webui"
 
@@ -48,15 +47,15 @@ mkdir -p "$(dirname "${hermes_webui_worktree}")"
 if [ ! -d "${hermes_webui_worktree}/.git" ]; then
     rm -rf "${hermes_webui_worktree}"
     echo "⬇️ Cloning Hermes WebUI..."
-    git clone "${hermes_repo}" "${hermes_webui_worktree}"
+    git clone "${hermes_webui_repo}" "${hermes_webui_worktree}"
 fi
 
 cd "${hermes_webui_worktree}"
 
-if [ -n "${hermes_commit}" ]; then
-    echo "📌 Checkout Hermes WebUI commit ${hermes_commit}"
+if [ -n "${hermes_webui_commit}" ]; then
+    echo "📌 Checkout Hermes WebUI commit ${hermes_webui_commit}"
     git fetch --all --tags --prune
-    git checkout "${hermes_commit}"
+    git checkout "${hermes_webui_commit}"
 else
     echo "📌 No HERMES_WEBUI_COMMIT specified, keeping current checkout"
 fi
