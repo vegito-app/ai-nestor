@@ -2,6 +2,7 @@
   "name": "Go Dev Container",
   "dockerComposeFile": [
     "../docker-compose.yml",
+    "../docker-compose-dev.yml",
     "./docker-compose-vscode.yml"
   ],
   "runServices": [

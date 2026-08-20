@@ -25,6 +25,8 @@ services:
       ROOT_DOCKER_HOST: unix:///var/run/docker.sock
       TERMINAL_ENV: ${HERMES_MATTERMOST_TERMINAL_ENV:-local}
       NESTOR_OLLAMA: ollama
+      DISPLAY: ${NESTOR_DISPLAY:-:1}
+      WAYLAND_DISPLAY_NAME: ${NESTOR_DESKTOP_XPRA_WAYLAND_DISPLAY_NAME:-wayland-1}
     runtime: nvidia
     devices:
       - /dev/nvidia0
@@ -49,8 +51,8 @@ services:
           - ai-nestor
           - ollama
           - hermes
-    dns:
-      - ${DNS_SERVER:-1.1.1.1}
+    # dns:
+    #   - ${DNS_SERVER:-${VEGITO_DNS_SERVER:-1.1.1.1}}
     # Workaround. 
     # Waiting OIDC SSRF Issue resolution
     # https://github.com/nesquena/hermes-webui/issues/6136
@@ -58,3 +60,28 @@ services:
     # - Extra host to the container to resolve the internal DNS unavailable
     extra_hosts:
       - "chat.vegito.app=10.5.5.7"
+    command: |
+      bash -c '
+      set -euxo pipefail
+      echo "🧼 Cleaning stale Desktop-X runtime state..."
+
+      rm -f /tmp/.xdisplay-ready
+
+      pkill -f "Xwayland $${DISPLAY}" 2>/dev/null || true
+      pkill -f "weston.*$${WAYLAND_DISPLAY_NAME}" 2>/dev/null || true
+
+      rm -f "/tmp/.X11-unix/X$${DISPLAY#*:}"
+      rm -f "/tmp/.X$${DISPLAY#*:}-lock"
+
+      rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}"
+      rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}.lock"
+
+      echo "🧼 Cleaning stale Desktop-X runtime state... Done
+
+      # 🧼 Cleaning stale Docker runtime state..."
+
+      # rm -f /tmp/.dockerd-ready
+
+      # echo "🧼 Cleaning stale Docker runtime state... Done
+      nestor-agent-start.sh
+      '

@@ -1,6 +1,7 @@
 services:
   dev:
     tty: true
+    restart: unless-stopped
     image: dbndev/vegito-public:trixie-debian-golang-docker-latest
     environment:
       VEGITO_DOCKERHUB_PAT: ${VEGITO_DOCKERHUB_PAT}
@@ -28,8 +29,6 @@ services:
         sleep 1
       done
       sleep infinity
-    dns:
-      - ${DNS_SERVER:-10.5.5.7}
 
     working_dir: ${PWD}
     volumes:
@@ -45,6 +44,8 @@ services:
       dev:
         aliases:
           - ai-nestor
+    dns:
+      - ${DNS_SERVER:-10.5.5.7}
 
   robotframework:
     image: ${NESTOR_TESTS_IMAGE_LATEST:-${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest}
