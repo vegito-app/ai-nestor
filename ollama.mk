@@ -1,4 +1,4 @@
-NESTOR ?= $(NESTOR_DOCKER_COMPOSE) exec nestor
+NESTOR ?= $(NESTOR_DOCKER_COMPOSE) exec -e OLLAMA_HOST=ai-nestor:11434 nestor
 
 NESTOR_OLLAMA ?= $(NESTOR) ollama
 
@@ -8,7 +8,8 @@ NESTOR_OLLAMA_MODEL_SIZES ?= \
  12b \
  14b \
  16b \
- 30b-a3b
+ 30b-a3b \
+ 30b
 
 nestor-pull-ollama-models: $(NESTOR_OLLAMA_MODEL_SIZES:%=nestor-pull-ollama-%-models)
 	@echo "🧩 All models pulled successfully."
@@ -105,6 +106,18 @@ $(NESTOR_OLLAMA_30B_A3B_MODELS:%:30b-a3b=nestor-pull-ollama-30b-a3b-%-model):
 nestor-pull-ollama-30b-a3b-models: $(NESTOR_OLLAMA_30B_A3B_MODELS:%:30b-a3b=nestor-pull-ollama-30b-a3b-%-model)
 	@echo "All 30b-a3b models pulled successfully."
 .PHONY: nestor-pull-ollama-30b-a3b-models
+
+NESTOR_OLLAMA_30B_MODELS ?= \
+ qwen3-coder:30b
+
+$(NESTOR_OLLAMA_30B_MODELS:%:30b=nestor-pull-ollama-30b-%-model):
+	@echo "Pulling model $(@:nestor-pull-ollama-30b-%-model=%) with ollama..."
+	$(NESTOR_OLLAMA) pull $(@:nestor-pull-ollama-30b-%-model=%):30b
+.PHONY: $(NESTOR_OLLAMA_30B_MODELS:%:30b=nestor-pull-ollama-30b-%-model)
+
+nestor-pull-ollama-30b-models: $(NESTOR_OLLAMA_30B_MODELS:%:30b=nestor-pull-ollama-30b-%-model)
+	@echo "All 30b models pulled successfully."
+.PHONY: nestor-pull-ollama-30b-models
 
 VEGITO_LAB_OLLAMA ?= http://ollama.vegito.lab:11434
 
