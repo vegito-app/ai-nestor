@@ -1,274 +1,696 @@
+![Release Version](https://img.shields.io/github/v/release/vegito-app/ai-nestor?sort=semver)
+![CI](https://github.com/vegito-app/ai-nestor/actions/workflows/application-main-release.yml/badge.svg?branch=main)
+
 # AI Nestor
 
-Local-first AI development runtime for autonomous coding agents.
+**A local-first, containerized execution runtime for autonomous AI software engineers.**
 
-AI Nestor is a containerized GPU-enabled development environment designed to run AI agents capable of interacting with real developer workspaces.
+AI Nestor provides AI agents with real software engineering environments rather than restricting them to conversational interfaces or isolated API sandboxes.
 
-It combines:
+It brings together development tools, container orchestration, local inference, persistent agent environments, graphical workstations and autonomous execution capabilities within a reproducible Linux runtime.
 
-- Docker-in-Docker (rootless)
-- VSCode Remote Containers
-- GPU acceleration (NVIDIA)
-- Xpra / XWayland desktop streaming
-- Ollama local LLM runtime
-- Headless graphical Linux desktop
-- Remote browser-accessible development sessions
-- Agent-ready execution environment
+Built for developers. Designed for agents.
 
 ---
 
-# What AI Nestor Is
+## Overview
 
 AI Nestor is not an AI model.
 
-AI Nestor is a containerized AI workstation.
+It is not another chatbot, an LLM wrapper, or a repository-specific coding assistant.
 
-The repository provides the runtime required to host and operate AI agents inside a reproducible developer environment.
+AI Nestor is the infrastructure that allows AI agents to operate as software engineers inside real development environments.
 
-Think of Nestor as a virtual developer workstation composed of:
+An AI agent running inside Nestor can use the same tools as a human developer:
 
-- Docker
-- Terminal
-- VSCode
-- Browser
-- Desktop environment
-- Local AI runtimes
-- Automation tools
+- Linux terminal and filesystem
+- Git repositories
+- Docker and Docker Compose
+- Programming languages and build systems
+- Infrastructure automation tools
+- Local and remote AI models
+- Graphical applications, when available
+- Development and testing environments
 
-The AI model is only one component of the system.
+The language model provides reasoning capabilities.
 
-The primary objective of this repository is to provide the infrastructure required for AI-assisted and AI-driven software development.
-
----
-
-# Features
-
-## Multi-project developer workstation
-
-A Nestor instance may have access to multiple repositories simultaneously.
-
-Typical mounted workspaces may include:
-
-- vegito-app
-- docker (DockerSphere)
-- jitsi
-- adguard
-- infrastructure repositories
-
-Agents should be considered workstation users rather than repository-specific tools.
-
-The runtime is designed to operate across projects and orchestrate interactions between them.
+Nestor provides the environment in which those capabilities can be exercised.
 
 ---
 
-## GPU accelerated runtime
+## Design Philosophy
 
-Supports NVIDIA GPU passthrough inside containers.
+AI Nestor is built around several principles.
 
-Includes:
-- OpenGL
-- XWayland
-- Weston
-- NVENC-compatible stack
-- hardware accelerated streaming
+### Agents are workstation users
 
----
+An autonomous coding agent should not necessarily be restricted to a single repository.
 
-## Full graphical Linux desktop inside Docker
+It should be able to clone repositories, understand existing development conventions, interact with multiple projects and operate within an explicitly authorized environment.
 
-AI Nestor embeds a complete Linux graphical environment:
-- Xpra
-- Weston
-- XWayland
-- Openbox
-- browser-accessible desktop session
+### Infrastructure before intelligence
 
-The environment can run:
-- VSCode
-- browsers
-- terminals
-- graphical debugging tools
-- Android Studio
-- Appium tooling
+An intelligent agent without a reliable execution environment remains limited.
 
----
+Reproducible tooling, persistent storage, networking, identity management and execution capabilities are foundational components of an autonomous software engineering system.
 
-## VSCode inside VSCode
+### Local-first, not local-only
 
-AI Nestor supports nested development workflows:
-- local VSCode
-- remote container session
-- internal VSCode instance running inside the agent runtime
+Nestor supports self-hosted execution and local inference while remaining compatible with remote AI providers.
 
-This architecture allows experimentation with:
-- autonomous coding agents
-- self-hosted copilots
-- tool-using LLMs
-- multi-runtime orchestration
+The execution environment and the inference provider are independent architectural concerns.
+
+### Reproducibility
+
+Agent environments should be versioned, rebuildable and replaceable.
+
+The runtime is constructed using Docker images, BuildKit, Docker Buildx Bake, Docker Compose and Make-based automation.
+
+### Composable capabilities
+
+Not every agent requires a graphical desktop, a dedicated GPU or a local inference server.
+
+Nestor is evolving toward a capability-oriented runtime in which deployment configurations can select the components required by their workload.
+
+### Separation of responsibilities
+
+The execution runtime should remain independent of business applications, organizational structures and individual agent personalities.
+
+Agent teams and organization-specific workflows belong in dedicated orchestration layers.
 
 ---
 
-## Rootless Docker-in-Docker
+## Runtime Variants
 
-The runtime embeds a fully functional rootless Docker daemon.
+AI Nestor is evolving toward two complementary runtime variants.
 
-This enables agents to:
-- build images
-- orchestrate compose stacks
-- run isolated environments
-- test CI pipelines
-- manipulate containers autonomously
+| Capability | Nestor Full | Nestor Lite |
+|---|---|---|
+| Linux development environment | Yes | Yes |
+| Git and development tooling | Yes | Yes |
+| Rootless Docker-in-Docker | Yes | Yes |
+| Hermes Agent integration | Yes | Yes |
+| Nestor Go runtime | Yes | Yes |
+| Agent dashboard and WebUI | Yes | Yes |
+| Persistent agent environment | Yes | Yes |
+| Remote inference | Supported architecture | Supported architecture |
+| Local inference | Configurable | Configurable |
+| NVIDIA GPU acceleration | Optional | Optional |
+| Graphical Linux desktop | Yes | No |
+| VS Code graphical environment | Yes | No |
+| OBS integration | Yes | No |
+| Headless agent deployment | Possible | Primary use case |
+
+### Nestor Full
+
+A complete AI-enabled developer workstation.
+
+Designed for interactive development, graphical automation, remote desktop sessions, GPU-assisted workflows and human-agent collaboration.
+
+### Nestor Lite
+
+A lightweight, headless execution environment for autonomous software engineering agents.
+
+Designed for independently deployed agents, automated engineering workflows and multi-agent organizations.
+
+Both variants are intended to share the same Nestor application layer while using different underlying Debian image contexts.
+
+The Lite variant is currently under development.
 
 ---
 
-## Local AI runtime
-
-AI Nestor integrates:
-- Ollama
-- local models
-- GPU inference
-- offline execution
-
-The runtime is designed to progressively evolve from:
-- conversational LLM usage
-to:
-- autonomous task execution
-- repository manipulation
-- developer assistance agents
-
----
-
-# Architecture
+## Architecture
 
 ```mermaid
-graph TD
-    A[Developer] --> B[Jitsi / Voice]
-    A --> C[VSCode]
+flowchart TD
+    HUMAN[Human Developer]
+    ORCHESTRATOR[External Agent Orchestrator]
 
-    C --> D[AI Nestor Runtime]
+    HUMAN --> NESTOR
+    ORCHESTRATOR --> NESTOR
 
-    D --> E[Hermes]
-    D --> F[Ollama]
-    D --> G[Docker Rootless]
-    D --> H[Xpra Desktop]
-    D --> I[Weston / XWayland]
-    D --> J[GPU Runtime]
+    subgraph NESTOR[AI Nestor Runtime]
+        HERMES[Hermes Agent]
+        GO[Nestor Go Runtime]
+        WEB[WebUI and Dashboard]
+        TOOLS[Development Toolchain]
+        DIND[Rootless Docker-in-Docker]
+        STATE[Persistent Agent State]
+        GRAPHICS[Optional Graphical Environment]
 
-    E --> K[Agent Tools]
-    E --> L[Repository Analysis]
-    E --> M[Task Execution]
+        WEB --> HERMES
+        HERMES --> TOOLS
+        HERMES --> STATE
+        GO --> TOOLS
+        TOOLS --> DIND
+    end
 
-    G --> N[Compose Stacks]
-    G --> O[Development Environments]
+    HERMES --> INFERENCE[Local or Remote Inference]
+    GO --> INFERENCE
 
-    H --> P[Browser Automation]
-    H --> Q[Graphical Applications]
+    DIND --> WORKSPACES[Project Development Environments]
+    TOOLS --> GIT[Git Repositories]
+
+    GRAPHICS --> DESKTOP[Desktop and Browser Workflows]
 ```
 
----
+AI Nestor separates several architectural concerns:
 
-# Networking Model
+- Agent reasoning and interaction
+- Software engineering tools
+- Container execution
+- Persistent agent state
+- Inference infrastructure
+- Optional graphical capabilities
+- External orchestration
 
-AI Nestor distinguishes three networking layers.
-
-## Internal services
-
-Examples:
-
-- hermes:8787
-- ollama:11434
-
-These addresses are intended for container-to-container communication.
-
-## Docker Compose local proxies
-
-Examples:
-
-- 9797 → Hermes
-- 12434 → Ollama
-
-These proxies provide stable endpoints within a Compose deployment and simplify service exposure.
-
-## VPN / DNS endpoints
-
-Examples:
-
-- hermes.vegito.app:8787
-- ollama.vegito.app:11434
-
-These endpoints may be published through private DNS infrastructure and can differ from the internal service addresses.
+These components can evolve independently.
 
 ---
 
-# Current status
+## Core Components
 
-Experimental but actively used.
+### Hermes Agent
 
-Current priorities:
+Nestor integrates Hermes Agent as an autonomous agent runtime.
 
-- runtime stabilization
-- Hermes integration
-- local LLM orchestration
-- GPU desktop reliability
-- Docker orchestration
-- Jitsi integration
-- voice-driven workflows
-- autonomous developer tooling
+The integration includes:
 
-The platform is already capable of acting as a reproducible AI-enabled development workstation.
+- Agent execution
+- Tool usage
+- Persistent agent configuration
+- Hermes Gateway
+- Hermes Dashboard
+- Hermes WebUI
+
+Hermes provides the agent framework, while Nestor provides its underlying execution environment.
+
+AI Nestor does not aim to replace Hermes or reimplement its reasoning and agent management capabilities.
+
+### Nestor Go Runtime
+
+The repository includes a native Go application exploring programmatic interactions between AI models and software engineering tools.
+
+Its source tree contains components for:
+
+- Command-line interaction
+- HTTP interfaces
+- Agent configuration
+- Ollama integration
+- Task execution
+- Event processing
+- Tool integration
+- Git operations
+- Docker operations
+- Make-based workflows
+- Operating system interactions
+
+This application represents an ongoing exploration of how software engineering capabilities can be exposed to autonomous agents through structured interfaces.
+
+### Rootless Docker-in-Docker
+
+Nestor embeds a rootless Docker daemon.
+
+This allows an agent to operate its own container execution environment, including:
+
+- Building Docker images
+- Running development containers
+- Starting Docker Compose stacks
+- Executing integration tests
+- Reproducing CI environments
+- Managing project-specific services
+- Creating temporary execution environments
+
+The intended architecture avoids requiring direct access to the host Docker socket.
+
+Rootless Docker reduces certain privilege requirements but does not, by itself, guarantee strong security isolation from the host.
+
+### Development Toolchain
+
+Nestor inherits its development environment from reusable Debian-based Docker images.
+
+Depending on the selected image, the runtime can provide:
+
+- Go
+- Python
+- Git
+- Docker
+- Docker Compose
+- BuildKit
+- Make
+- Terraform
+- Google Cloud CLI
+- AI development tooling
+- Additional project-specific dependencies
+
+The development toolchain is maintained separately from the Nestor application layer.
+
+### Local and Remote Inference
+
+Nestor integrates Ollama for local model execution.
+
+The repository also contains experimental model configurations for Hermes, DeepSeek and Qwen-based workflows.
+
+The target architecture supports both:
+
+- Dedicated local inference
+- Shared inference infrastructure
+
+Multiple agent instances should be able to use a common inference service without sharing their development environments or persistent agent state.
+
+### Graphical Workstation
+
+The Full runtime supports a graphical Linux environment inside Docker.
+
+Depending on the underlying image and deployment configuration, graphical capabilities include:
+
+- Weston
+- XWayland
+- Xpra
+- Openbox
+- VS Code
+- Web browsers
+- OBS
+- NVIDIA GPU acceleration
+
+These capabilities enable experimentation with graphical debugging, remote development, browser automation and human-agent collaboration.
+
+Graphical capabilities are optional in the target runtime architecture.
+
+### Capability Detection
+
+Nestor includes runtime capability detection.
+
+The environment can report available tools and hardware capabilities, including:
+
+- Docker
+- Terraform
+- Google Cloud CLI
+- VS Code
+- OBS
+- NVIDIA GPU availability
+
+Capability information is exposed as JSON.
+
+This allows external components to inspect the execution environment rather than assuming that every Nestor instance provides the same capabilities.
 
 ---
 
-# Vision
+## Multi-Agent Architecture
 
-AI Nestor aims to become a local-first autonomous development platform.
+Nestor is designed to serve as an execution unit for larger autonomous engineering systems.
 
-The long-term goal is not simply to chat with an LLM.
+Instead of running every agent inside a single shared workstation, an external orchestrator can instantiate independent Nestor environments.
 
-The goal is to enable collaboration between:
+```mermaid
+flowchart TD
+    HUMAN[Human Supervisor]
+    ORCHESTRATOR[Engineering Orchestration Layer]
 
-- human developers
-- AI developers
-- local tools
-- development environments
+    HUMAN --> ORCHESTRATOR
 
-Future capabilities include:
+    ORCHESTRATOR --> A[Agent A - Nestor Lite]
+    ORCHESTRATOR --> B[Agent B - Nestor Lite]
+    ORCHESTRATOR --> C[Agent C - Nestor Lite]
 
-- voice interaction
-- Jitsi collaboration
-- OBS streaming
-- multi-agent workflows
-- repository orchestration
-- autonomous task execution
-- developer pair-programming assistants
+    A --> DA[Dedicated Docker Daemon]
+    B --> DB[Dedicated Docker Daemon]
+    C --> DC[Dedicated Docker Daemon]
 
-Nestor explores the idea that AI agents should operate inside real developer environments rather than isolated API sandboxes.
+    A --> SA[Persistent Agent State]
+    B --> SB[Persistent Agent State]
+    C --> SC[Persistent Agent State]
+
+    A --> LLM[Shared Inference Service]
+    B --> LLM
+    C --> LLM
+
+    A --> GIT[Git Repositories]
+    B --> GIT
+    C --> GIT
+```
+
+Each instance can be provisioned with its own:
+
+- Agent identity
+- Persistent configuration
+- Workspace
+- Docker daemon
+- Credentials
+- Agent personality
+- Authorized resources
+
+The orchestration layer remains responsible for task assignment, communication, authorization, supervision and organizational policies.
+
+Nestor remains responsible for the execution environment.
 
 ---
 
-# Related repositories
+## Networking Model
 
-AI Nestor is part of a larger ecosystem.
+Nestor distinguishes between several networking boundaries.
+
+### Runtime-local services
+
+Services running inside a Nestor instance may communicate through loopback addresses or Unix sockets.
 
 Examples include:
 
-- DockerSphere (developer runtime foundations)
-- Vegito application repositories
-- Jitsi infrastructure
-- local AI tooling repositories
+- Local Docker socket
+- Hermes Dashboard
+- Local inference services
+- Internal application endpoints
 
-This repository focuses on the AI workstation itself.
+### Deployment networks
 
-Application business logic belongs elsewhere.
+Docker Compose networks provide communication between explicitly connected services.
+
+Typical integrations include:
+
+- Shared inference servers
+- Agent orchestration services
+- Development infrastructure
+- Reverse proxies
+- Monitoring services
+
+### External access
+
+Services may be exposed through deployment-specific infrastructure, including:
+
+- Reverse proxies
+- VPNs
+- Private DNS
+- Authenticated gateways
+- Remote development access
+
+External service exposure is a deployment concern.
+
+The runtime should not require organization-specific DNS names or fixed container identities.
 
 ---
 
-# Screenshots
+## Repository Structure
 
-TODO
+```text
+ai-nestor/
+├── Dockerfile
+├── docker-bake.hcl
+├── docker-compose.yml
+├── docker-compose-dev.yml
+├── docker-compose-up.sh
+│
+├── container-entrypoint.sh
+├── container-install.sh
+├── container-agent-start.sh
+├── container-healthcheck.sh
+├── container-capabilities-detect.sh
+│
+├── Makefile
+├── compose.mk
+├── docker.mk
+├── go.mk
+├── nestor.mk
+├── ollama.mk
+│
+├── Modelfile.hermes-deepseek
+├── Modelfile.hermes-deepseek-32k
+├── Modelfile.hermes-qwen
+│
+├── go.mod
+├── go.sum
+│
+├── nestor/
+│   ├── main.go
+│   ├── docker.go
+│   ├── git.go
+│   ├── make.go
+│   ├── ollama.go
+│   ├── os.go
+│   ├── tool.go
+│   ├── internal/
+│   │   ├── agent/
+│   │   ├── cli/
+│   │   ├── http/
+│   │   ├── task/
+│   │   └── tool/
+│   └── tests/
+│
+├── AGENT.md
+└── README.md
+```
+
+The repository contains both the container runtime integration and the native Go application.
+
+Infrastructure-specific deployments and business application code are maintained separately.
 
 ---
 
-# License
+## Building
 
-TODO
+### Prerequisites
+
+- Docker Engine
+- Docker Compose v2
+- Docker Buildx
+- GNU Make
+- Access to the required base images
+- NVIDIA Container Toolkit for GPU-enabled deployments
+
+The project uses Docker Buildx Bake to define image contexts, build targets, tags, platforms and cache strategies.
+
+### Inspect build configuration
+
+```bash
+docker buildx bake --print
+```
+
+### Build the standard runtime
+
+```bash
+docker buildx bake vegito-nestor --load
+```
+
+### Build and publish multi-platform images
+
+```bash
+docker buildx bake vegito-nestor-ci --push
+```
+
+The build configuration targets:
+
+- `linux/amd64`
+- `linux/arm64`
+
+Actual platform compatibility depends on the underlying images and selected runtime capabilities.
+
+### Development
+
+The repository provides Make-based automation and a dedicated development Compose configuration.
+
+```bash
+docker compose -f docker-compose-dev.yml config
+```
+
+### Deployment
+
+Inspect the deployment configuration before starting the runtime:
+
+```bash
+docker compose config --services
+```
+
+```bash
+docker compose up -d
+```
+
+```bash
+docker compose ps
+```
+
+```bash
+docker compose logs -f
+```
+
+The current deployment configuration originates from a self-hosted development infrastructure and may require environment-specific adjustments.
+
+A standalone, portable deployment experience is an active development objective.
+
+---
+
+## Security Model
+
+Autonomous software engineering agents operate powerful tools and may have access to sensitive infrastructure.
+
+Nestor treats security as an architectural concern rather than relying exclusively on agent instructions.
+
+The intended deployment model includes:
+
+- Independent agent identities
+- Explicit credential provisioning
+- Least-privilege authorization
+- Separate persistent environments
+- Dedicated Docker execution environments
+- Restricted network access
+- Controlled access to source repositories
+- Human supervision for sensitive operations
+- External secret management
+
+Deployment-specific secrets must not be embedded in public images or committed to source control.
+
+Docker API endpoints, agent dashboards and inference services should not be exposed publicly without appropriate authentication and network controls.
+
+Some Docker-in-Docker configurations require privileged outer containers. Such configurations must not be treated as hardened security boundaries for untrusted workloads.
+
+Nestor is currently experimental and has not undergone a formal security audit.
+
+---
+
+## Project Status
+
+**Experimental — actively developed and used in a self-hosted engineering environment.**
+
+Current implementation includes:
+
+- Containerized development runtime
+- Native Go application
+- Rootless Docker-in-Docker integration
+- Ollama integration
+- Hermes integration
+- Hermes Gateway, Dashboard and WebUI
+- Runtime capability detection
+- Graphical development environment
+- Docker Compose deployment
+- Buildx Bake image definitions
+- Make-based automation
+- Robot Framework test definitions
+
+Current development priorities include:
+
+- Stabilizing runtime initialization and supervision
+- Introducing the headless Nestor Lite variant
+- Improving deployment portability
+- Removing environment-specific networking assumptions
+- Supporting independent agent instances
+- Sharing inference infrastructure across agents
+- Improving credential lifecycle management
+- Strengthening runtime isolation
+- Improving health checks and integration testing
+
+The project is evolving from an AI-enabled workstation toward a reusable autonomous engineering runtime.
+
+---
+
+## Roadmap
+
+### Runtime
+
+- Full and Lite image variants
+- Capability-driven service initialization
+- Configurable service exposure
+- Improved process supervision
+- Bounded startup and readiness checks
+- Portable deployment configuration
+
+### Agent infrastructure
+
+- Independent agent environments
+- Persistent agent configuration
+- External identity and secret management
+- Shared inference services
+- Integration with external agent orchestration systems
+
+### Developer experience
+
+- Improved installation documentation
+- Reproducible development environments
+- Automated integration tests
+- Runtime observability
+- Remote development workflows
+
+### Human-agent collaboration
+
+- Voice-driven interaction
+- Jitsi integration
+- Graphical collaboration
+- OBS-assisted demonstrations
+- Autonomous engineering workflows
+- Multi-agent software development
+
+---
+
+## Related Projects
+
+AI Nestor is part of a broader exploration of self-hosted software engineering infrastructure.
+
+Related projects include:
+
+- **DockerSphere** — reusable containerized development environment foundations.
+- **Avalanche** — an experimental organization of autonomous AI software engineers built around independently deployed agent runtimes.
+- **Vegito** — an application ecosystem used to develop and exercise real-world software engineering workflows.
+
+These projects represent distinct architectural layers.
+
+AI Nestor focuses on the execution runtime, not application business logic or organization-specific agent management.
+
+---
+
+## Technology Stack
+
+| Domain | Technologies |
+|---|---|
+| Runtime application | Go |
+| Operating system | Debian Linux |
+| Containerization | Docker, rootless DinD |
+| Image construction | BuildKit, Docker Buildx Bake |
+| Service orchestration | Docker Compose |
+| Automation | GNU Make, Bash |
+| Agent framework | Hermes Agent |
+| Inference | Ollama |
+| Graphics | Weston, XWayland, Xpra, Openbox |
+| GPU | NVIDIA |
+| Development environment | VS Code |
+| Streaming | OBS |
+| Testing | Robot Framework |
+| Infrastructure integration | Terraform, Google Cloud |
+
+---
+
+## Vision
+
+The objective of AI Nestor is not to build another interface for talking to a language model.
+
+It is to explore the infrastructure required to make AI agents effective participants in software engineering.
+
+An autonomous agent should be able to operate within a real development environment, understand existing engineering conventions, execute tools, validate its work and collaborate with other agents and human developers.
+
+The future of AI-assisted software engineering is not exclusively a question of model intelligence.
+
+It is also a question of execution environments, infrastructure, identity, security, reproducibility and orchestration.
+
+AI Nestor explores that infrastructure layer.
+
+---
+
+## Acknowledgements
+
+AI Nestor builds upon existing open-source technologies and communities, including Docker, Debian, Go, Ollama, Hermes Agent, Xpra, Weston and the broader Linux ecosystem.
+
+The project focuses on integrating these technologies into a coherent software engineering runtime.
+
+---
+
+## License
+
+A license has not yet been selected.
+
+Public source availability does not imply permission to redistribute, modify or commercially exploit this project beyond applicable legal rights.
+
+---
+
+## Author
+
+**David Berichon**
+
+Software Engineer — Backend Systems, Cloud Infrastructure, Developer Platforms and Autonomous AI Engineering.
+
+GitHub: [davidberichon](https://github.com/7d4b9)
