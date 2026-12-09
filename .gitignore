@@ -8,3 +8,4 @@ _*
 !.env.example
 !.env.vegito-app
 .hermes-webui
+.hermes-agent
