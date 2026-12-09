@@ -15,8 +15,10 @@ endif
 
 VERSION ?= $(LOCAL_VERSION)
 
-export NESTOR_PUBLIC_REPOSITORY ?= docker.io/dbndev
-export VEGITO_DOCKER_TRIXIE_DEBIAN_VSCODE_GOLANG_AI_DOCKER_IMAGE_LATEST ?= $(NESTOR_PUBLIC_REPOSITORY)/vegito-public:trixie-debian-vscode-golang-ai-docker-desktop-x-latest
+export NESTOR_PUBLIC_REPOSITORY ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)
+
+export VEGITO_DOCKER_PUBLIC_IMAGE ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)/vegito-docker
+export VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT ?= "docker-image://$(VEGITO_DOCKER_PUBLIC_IMAGE):trixie-debian-project-golang-ai-dockerd-v0.0.38"
 
 include compose.mk
 include docker.mk
