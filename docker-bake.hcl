@@ -89,22 +89,24 @@ variable "NESTOR_IMAGE_VERSION" {
 }
 
 variable "VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT" {
-  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-public:trixie-debian-desktop-x-project-obs-vscode-golang-ai-dockerd-latest"
+  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-desktop-x-project-obs-vscode-golang-ai-dockerd-latest"
 }
 
 variable "VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT" {
-  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-public:hub-trixie-debian-golang-latest"
+  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:hub-trixie-debian-golang-latest"
 }
 
 group "vegito-nestor-applications" {
   targets = [
-    "vegito-nestor"
+    "vegito-nestor",
+    "vegito-nestor-lite",
   ]
 }
 
 group "vegito-nestor-applications-ci" {
   targets = [
-    "vegito-nestor-ci"
+    "vegito-nestor-ci",
+    "vegito-nestor-lite-ci",
   ]
 }
 
@@ -129,6 +131,10 @@ target "vegito-nestor-version-ci" {
     debian = VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT
     golang = VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT
   }
+}
+
+target "vegito-nestor-version-ci" {
+  inherits = ["vegito-nestor-base"]
   tags = [
     NESTOR_IMAGE_VERSION,
   ]
@@ -154,10 +160,6 @@ target "vegito-nestor-version-ci" {
 
 target "vegito-nestor-latest-ci" {
   inherits = ["vegito-nestor-base"]
-  contexts = {
-    debian = VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT
-    golang = VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT
-  }
   tags = [
     NESTOR_IMAGE_LATEST,
   ]
@@ -187,12 +189,7 @@ target "vegito-nestor-latest-ci" {
 }
 
 target "vegito-nestor" {
-
   inherits = ["vegito-nestor-base"]
-  contexts = {
-    debian = VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT
-    golang = VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT
-  }
   tags = [
     NESTOR_IMAGE_LATEST,
     NESTOR_IMAGE_VERSION,
@@ -214,4 +211,124 @@ target "vegito-nestor" {
       NESTOR_IMAGE_DOCKER_BUILDX_CACHE_WRITE_LATEST
     ] : []
   )
+}
+
+variable "NESTOR_LITE_IMAGE_LATEST" {
+  default = "${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-lite-latest"
+}
+
+variable "NESTOR_LITE_IMAGE_VERSION" {
+  default = "${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-lite-${VERSION}"
+}
+
+variable "NESTOR_LITE_IMAGE_REGISTRY_CACHE" {
+  default = "${NESTOR_CACHE_IMAGES_BASE}/nestor-lite"
+}
+
+variable "NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_VERSION" {
+  default = "${VEGITO_DOCKER_BUILDX_LOCAL_CACHE_DIR}/nestor-lite-version"
+}
+
+variable "NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_LATEST" {
+  default = "${VEGITO_DOCKER_BUILDX_LOCAL_CACHE_DIR}/nestor-lite-latest"
+}
+
+variable "VEGITO_DOCKER_NESTOR_LITE_DEBIAN_CONTEXT" {
+  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project--golang-ai-dockerd-latest"
+}
+
+target "vegito-nestor-lite-base" {
+  contexts = {
+    debian = VEGITO_DOCKER_NESTOR_LITE_DEBIAN_CONTEXT
+    golang = VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT
+  }
+}
+
+target "vegito-nestor-lite" {
+  inherits = ["vegito-nestor-lite-base"]
+
+  tags = [
+    NESTOR_LITE_IMAGE_LATEST,
+    NESTOR_LITE_IMAGE_VERSION,
+  ]
+
+  cache-from = concat(
+    USE_REGISTRY_CACHE ? [
+      "type=registry,ref=${NESTOR_LITE_IMAGE_REGISTRY_CACHE}"
+    ] : [],
+    ENABLE_LOCAL_CACHE ? [
+      "type=local,src=${NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_LATEST}"
+    ] : [],
+    [
+      NESTOR_LITE_IMAGE_LATEST
+    ]
+  )
+
+  cache-to = concat(
+    ENABLE_LOCAL_CACHE ? [
+      "type=local,mode=max,dest=${NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_LATEST}"
+    ] : []
+  )
+}
+
+target "vegito-nestor-lite-version-ci" {
+  inherits = ["vegito-nestor-lite-base"]
+
+  tags = [
+    NESTOR_LITE_IMAGE_VERSION,
+  ]
+
+  cache-from = concat(
+    USE_REGISTRY_CACHE ? [
+      "type=registry,ref=${NESTOR_LITE_IMAGE_REGISTRY_CACHE}"
+    ] : [],
+    ENABLE_LOCAL_CACHE ? [
+      "type=local,src=${NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_VERSION}"
+    ] : [],
+    [
+      NESTOR_LITE_IMAGE_LATEST
+    ]
+  )
+
+  cache-to = concat(
+    ENABLE_LOCAL_CACHE ? [
+      "type=local,mode=max,dest=${NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_VERSION}"
+    ] : []
+  )
+
+  platforms = platforms
+}
+
+target "vegito-nestor-lite-latest-ci" {
+  inherits = ["vegito-nestor-lite-base"]
+
+  tags = [
+    NESTOR_LITE_IMAGE_LATEST,
+  ]
+
+  cache-from = concat(
+    USE_REGISTRY_CACHE ? [
+      "type=registry,ref=${NESTOR_LITE_IMAGE_REGISTRY_CACHE}"
+    ] : [],
+    ENABLE_LOCAL_CACHE ? [
+      "type=local,src=${NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_LATEST}"
+    ] : [],
+    [
+      NESTOR_LITE_IMAGE_LATEST
+    ]
+  )
+
+  cache-to = concat(
+    USE_REGISTRY_CACHE ? [
+      "type=registry,ref=${NESTOR_LITE_IMAGE_REGISTRY_CACHE},mode=max"
+    ] : [],
+    ENABLE_LOCAL_CACHE ? [
+      "type=local,mode=max,dest=${NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_LATEST}"
+    ] : [],
+    [
+      "type=inline"
+    ]
+  )
+
+  platforms = platforms
 }
