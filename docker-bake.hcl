@@ -88,12 +88,16 @@ variable "NESTOR_IMAGE_VERSION" {
   default = "${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-${VERSION}"
 }
 
+variable "VEGITO_DOCKER_VERSION" {
+  default = "v0.0.41"
+}
+
 variable "VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT" {
-  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-desktop-x-project-obs-vscode-golang-ai-dockerd-latest"
+  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-obs-vscode-golang-ai-dockerd-${VEGITO_DOCKER_VERSION}"
 }
 
 variable "VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT" {
-  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:hub-trixie-debian-golang-latest"
+  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-golang-${VEGITO_DOCKER_VERSION}"
 }
 
 group "vegito-nestor-applications" {
@@ -123,10 +127,6 @@ target "vegito-nestor-base" {
   args = {
     debian_version = "trixie"
   }
-}
-
-target "vegito-nestor-version-ci" {
-  inherits = ["vegito-nestor-base"]
   contexts = {
     debian = VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT
     golang = VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT
@@ -234,7 +234,7 @@ variable "NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_LATEST" {
 }
 
 variable "VEGITO_DOCKER_NESTOR_LITE_DEBIAN_CONTEXT" {
-  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project--golang-ai-dockerd-latest"
+  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-golang-ai-dockerd-latest"
 }
 
 target "vegito-nestor-lite-base" {

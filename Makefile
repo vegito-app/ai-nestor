@@ -17,9 +17,6 @@ VERSION ?= $(LOCAL_VERSION)
 
 export NESTOR_PUBLIC_REPOSITORY ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)
 
-export VEGITO_DOCKER_PUBLIC_IMAGE ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)/vegito-docker
-export VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT ?= "docker-image://$(VEGITO_DOCKER_PUBLIC_IMAGE):trixie-debian-project-golang-ai-dockerd-v0.0.38"
-
 include compose.mk
 include docker.mk
 include nestor.mk
