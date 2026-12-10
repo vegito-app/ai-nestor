@@ -9,3 +9,4 @@ _*
 !.env.vegito-app
 .hermes-webui
 .hermes-agent
+.vscode/
