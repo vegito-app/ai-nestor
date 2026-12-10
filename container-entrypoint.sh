@@ -24,7 +24,7 @@ debian-entrypoint.sh echo "✅ Debian setup complete."
 debian-dockerd-entrypoint.sh echo "✅ Docker-in-Docker setup complete."
 
 # 🖥️ Setup X Display
-desktop-x-entrypoint.sh echo "✅ Desktop X setup complete."
+project-container-entrypoint.sh echo "✅ Desktop X setup complete."
 
 # 🤖 Setup AI runtime
 ai-entrypoint.sh echo "✅ AI runtime setup complete."
