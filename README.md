@@ -1,6 +1,3 @@
-![Release Version](https://img.shields.io/github/v/release/vegito-app/ai-nestor?sort=semver)
-![CI](https://github.com/vegito-app/ai-nestor/actions/workflows/application-main-release.yml/badge.svg?branch=main)
-
 # AI Nestor
 
 **A local-first, containerized execution runtime for autonomous AI software engineers.**
@@ -693,4 +690,4 @@ Public source availability does not imply permission to redistribute, modify or 
 
 Software Engineer — Backend Systems, Cloud Infrastructure, Developer Platforms and Autonomous AI Engineering.
 
-GitHub: [davidberichon](https://github.com/7d4b9)
+GitHub: [davidberichon](https://github.com/davidberichon)
