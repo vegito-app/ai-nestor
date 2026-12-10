@@ -89,7 +89,7 @@ variable "NESTOR_IMAGE_VERSION" {
 }
 
 variable "VEGITO_DOCKER_VERSION" {
-  default = "v0.0.41"
+  default = "latest"
 }
 
 variable "VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT" {

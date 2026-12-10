@@ -10,17 +10,18 @@ on:
 
 jobs:
   version-changelog:
-    uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.42.5
+    uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.42.6
     secrets: inherit
 
   version-metadata:
     needs: version-changelog
-    uses: vegito-app/local/.github/workflows/version-metadata.yml@v1.42.5
+    uses: vegito-app/local/.github/workflows/version-metadata.yml@v1.42.6
 
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
-      env_bucket_map: ${{ inputs.env_bucket_map }}
-      environment: ${{ inputs.environment }}
+      env_bucket_map: |
+        dev: vegito-app-dev-github-actions-ci-artifacts
+      environment: dev
       release_bucket_prefix: ${{ inputs.release_bucket_prefix }}
       version: ${{ needs.version-changelog.outputs.version }}
 
@@ -29,39 +30,41 @@ jobs:
   build:
     name: Build Images
     needs: version-changelog
-    uses: vegito-app/local/.github/workflows/build-images.yml@v1.42.5
-    
+    uses: vegito-app/local/.github/workflows/build-images.yml@v1.42.6
+
     with:
       android_release_keystore_path: ${{ inputs.android_release_keystore_path }}
-      docker_registry_mode: ${{ inputs.docker_registry_mode }}
-      env_bucket_map: ${{ inputs.env_bucket_map }}
-      environment: ${{ inputs.environment }}
+      env_bucket_map: |
+        dev: vegito-app-dev-github-actions-ci-artifacts
+      environment: dev
       has_mobile: ${{ inputs.has_mobile }}
       release_bucket_prefix: ${{ inputs.release_bucket_prefix }}
       use_registry_cache: ${{ inputs.use_registry_cache }}
       version: ${{ needs.version-changelog.outputs.version }}
     secrets: inherit
-      
+
   release:
     name: Create Consolidated Release Notes
     needs: [version-metadata, version-changelog]
-    uses: vegito-app/local/.github/workflows/application-release-metadata.yml@v1.42.5
+    uses: vegito-app/local/.github/workflows/application-release-metadata.yml@v1.42.6
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
-      env_bucket_map: ${{ inputs.env_bucket_map }}
-      environment: ${{ inputs.environment }}
+      env_bucket_map: |
+        dev: vegito-app-dev-github-actions-ci-artifacts
+      environment: dev
       version: ${{ needs.version-changelog.outputs.version }}
     secrets: inherit
 
   finalize:
     name: Finalize Release
     needs: [release, version-changelog]
-    uses: vegito-app/local/.github/workflows/version-finalize.yml@v1.42.5
+    uses: vegito-app/local/.github/workflows/version-finalize.yml@v1.42.6
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
       commit_sha: ${{ needs.version-changelog.outputs.commit_sha }}
-      env_bucket_map: ${{ inputs.env_bucket_map }}
-      environment: ${{ inputs.environment }}
+      env_bucket_map: |
+        dev: vegito-app-dev-github-actions-ci-artifacts
+      environment: dev
       version: ${{ needs.version-changelog.outputs.version }}
 
     secrets: inherit
