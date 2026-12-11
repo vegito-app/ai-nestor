@@ -10,12 +10,12 @@ on:
 
 jobs:
   version-changelog:
-    uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.42.6
+    uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.43.0
     secrets: inherit
 
   version-metadata:
     needs: version-changelog
-    uses: vegito-app/local/.github/workflows/version-metadata.yml@v1.42.6
+    uses: vegito-app/local/.github/workflows/version-metadata.yml@v1.43.0
 
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
@@ -29,7 +29,7 @@ jobs:
   build:
     name: Build Images
     needs: version-changelog
-    uses: vegito-app/local/.github/workflows/build-images.yml@v1.42.6
+    uses: vegito-app/local/.github/workflows/build-images.yml@v1.43.0
 
     with:
       env_bucket_map: |
@@ -43,7 +43,7 @@ jobs:
   release:
     name: Create Consolidated Release Notes
     needs: [version-metadata, version-changelog, build]
-    uses: vegito-app/local/.github/workflows/application-release-metadata.yml@v1.42.6
+    uses: vegito-app/local/.github/workflows/application-release-metadata.yml@v1.43.0
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
       env_bucket_map: |
@@ -55,7 +55,7 @@ jobs:
   finalize:
     name: Finalize Release
     needs: [release, version-changelog]
-    uses: vegito-app/local/.github/workflows/version-finalize.yml@v1.42.6
+    uses: vegito-app/local/.github/workflows/version-finalize.yml@v1.43.0
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
       commit_sha: ${{ needs.version-changelog.outputs.commit_sha }}
