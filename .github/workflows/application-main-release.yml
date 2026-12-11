@@ -22,7 +22,6 @@ jobs:
       env_bucket_map: |
         dev: vegito-app-dev-github-actions-ci-artifacts
       environment: dev
-      release_bucket_prefix: ${{ inputs.release_bucket_prefix }}
       version: ${{ needs.version-changelog.outputs.version }}
 
     secrets: inherit
@@ -33,19 +32,17 @@ jobs:
     uses: vegito-app/local/.github/workflows/build-images.yml@v1.42.6
 
     with:
-      android_release_keystore_path: ${{ inputs.android_release_keystore_path }}
       env_bucket_map: |
         dev: vegito-app-dev-github-actions-ci-artifacts
       environment: dev
-      has_mobile: ${{ inputs.has_mobile }}
-      release_bucket_prefix: ${{ inputs.release_bucket_prefix }}
-      use_registry_cache: ${{ inputs.use_registry_cache }}
+      has_mobile: false
+      use_registry_cache: ${{ vars.USE_REGISTRY_CACHE == 'true' }}
       version: ${{ needs.version-changelog.outputs.version }}
     secrets: inherit
 
   release:
     name: Create Consolidated Release Notes
-    needs: [version-metadata, version-changelog]
+    needs: [version-metadata, version-changelog, build]
     uses: vegito-app/local/.github/workflows/application-release-metadata.yml@v1.42.6
     with:
       changelog: ${{ needs.version-changelog.outputs.changelog }}
