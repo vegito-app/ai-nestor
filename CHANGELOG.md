@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+### [0.0.1](https://github.com/vegito-app/ai-nestor/compare/v0.0.0...v0.0.1) (2026-12-11)
+
+
+### Features
+
+* **agent,task:** add logging to OllamaClient and support tool names in Loop ([8a24686](https://github.com/vegito-app/ai-nestor/commit/8a24686d2dbfc6506bb7f6e29b348c2b01011ecf))
+* **agent:** enhance environment awareness and logging ([f4d636b](https://github.com/vegito-app/ai-nestor/commit/f4d636b5273bfe50d6130aa20591fda3b0529485))
+* **agent:** implement autonomous agent with API endpoints ([a6cb5d9](https://github.com/vegito-app/ai-nestor/commit/a6cb5d9e77cf048b00b1ad1cb7e5ddb8eb93dea2))
+* **agents:** ajouter le fichier AGENTS.md pour décrire l'architecture et la philosophie de Nestor ([89072ef](https://github.com/vegito-app/ai-nestor/commit/89072efb1b87819b55bce9ac8756241df7aca7e3))
+* **container-setup:** integrate new environment and configuration enhancements ([b53cfc7](https://github.com/vegito-app/ai-nestor/commit/b53cfc732daca7abc1c29a0c351efaf4c89bf595))
+* **devcontainer:** enhance Docker devcontainer management ([7493256](https://github.com/vegito-app/ai-nestor/commit/74932567427d2af382f87ad7ee93731ade8cb150))
+* **devtools:** enhance container setup and runtime behaviors ([e3a3d57](https://github.com/vegito-app/ai-nestor/commit/e3a3d579890930d603a1a9c171cad3fe6d6efcb6))
+* **docker:** add Dockerfile and scripts for Nestor environment setup ([06704d1](https://github.com/vegito-app/ai-nestor/commit/06704d120d39124aea5c2a853872a5a1b9a8d0fa))
+* **docker:** add healthcheck and update Docker command setup ([e565448](https://github.com/vegito-app/ai-nestor/commit/e56544823c2332c7d64de73c876ad968079324a1))
+* **hermes-webui:** update installation and configuration process ([e2be1ce](https://github.com/vegito-app/ai-nestor/commit/e2be1ce595f36dd8f2489a0b318667840e592465))
+* **nestor:** add Docker Compose commands for managing containers ([c2c79c0](https://github.com/vegito-app/ai-nestor/commit/c2c79c069dce203db7f48a50d4dcc39ce6569360))
+* **nestor:** add initial setup for Nestor container management ([c9357c2](https://github.com/vegito-app/ai-nestor/commit/c9357c2d9bc1a601c2855bf29dfd6ad13707009a))
+* **nestor:** enhance AI container startup and configuration ([6f4d21a](https://github.com/vegito-app/ai-nestor/commit/6f4d21a74456141cc67d8135892c7bf67a7e60a0))
+* **nestor:** update docker image references and add capabilities detection ([b6c9c20](https://github.com/vegito-app/ai-nestor/commit/b6c9c2059fabec4cdef116b9abcd428850613f70))
+* **ollama:** add new model configuration and DNS settings ([3f819b8](https://github.com/vegito-app/ai-nestor/commit/3f819b8cddd35fc112a9157031ced1e229f3a089))
+* **server:** add HTTP server with graceful shutdown and API endpoints ([0e0d04d](https://github.com/vegito-app/ai-nestor/commit/0e0d04d8b44e444dc617399d9ccf57049a7af844))
+* **task:** enhance task management with concurrency control and improved state tracking ([f0a8188](https://github.com/vegito-app/ai-nestor/commit/f0a818889ea4d0e00917275e38972ddefb0a1f33))
+* **task:** implement task completion tracking and enhance task handling ([0016b5b](https://github.com/vegito-app/ai-nestor/commit/0016b5bdddd1b6e7a28a8a1b9e1f1d1d6ad4dfd0))
+* **tool-system:** integrate multiple command tools and refactor tool management ([9a8bac6](https://github.com/vegito-app/ai-nestor/commit/9a8bac6f3cd8887aa02376b01437c00ae404cb63))
+* **vscode:** ajouter un fichier de configuration de lancement pour Go ([4c9bae7](https://github.com/vegito-app/ai-nestor/commit/4c9bae73fdbf2a9da02edd0c7ec45639373847fa))
+* **workflow:** ajouter le fichier de workflow pour la publication de Vegito avec gestion des versions et des métadonnées ([2a23c5c](https://github.com/vegito-app/ai-nestor/commit/2a23c5c95d1521ea5b21dd3a84df6d6dc76fa9cb))
+
+
+### Bug Fixes
+
+* **docker-bake:** supprimer la référence au cache d'image Debian dans la cible vegito-nestor-version-ci ([7804ab7](https://github.com/vegito-app/ai-nestor/commit/7804ab74b12676729a12445a025754e816314ce0))
+* **docker-compose:** update proxy installation and target port configurations ([2e56651](https://github.com/vegito-app/ai-nestor/commit/2e56651c5714ae5a2deacca0bddb6490b0060faa))
+* **docker.mk:** mettre à jour la version de VEGITO_DOCKER_VERSION à v0.0.43 ([185f886](https://github.com/vegito-app/ai-nestor/commit/185f88674d8b3bdf55b570c2cfb4804160426538))
+* **docker.mk:** mettre à jour la version de VEGITO_DOCKER_VERSION à v0.0.44 ([9a565cc](https://github.com/vegito-app/ai-nestor/commit/9a565cc40ae1613e9cb3276890957101ce1a49e0))
+* **docker.mk:** mettre à jour la version de VEGITO_DOCKER_VERSION à v0.0.45 ([fa1be35](https://github.com/vegito-app/ai-nestor/commit/fa1be35c2d4cbc12043eae00429d4150cf7a4fee))
+* **workflow:** mettre à jour les versions des workflows à v1.43.0 ([4d2e20d](https://github.com/vegito-app/ai-nestor/commit/4d2e20dcfeb572af0185522cad37cda3476f5a49))
+* **workflows:** mettre à jour les versions des workflows à v1.42.6 ([5cc852e](https://github.com/vegito-app/ai-nestor/commit/5cc852e601f067d9c6715d9829e887e2de4414bb))
+* **workflow:** supprimer les entrées inutiles pour le préfixe de bucket de release et simplifier la configuration de build ([7b16f41](https://github.com/vegito-app/ai-nestor/commit/7b16f416c81506f9916c70e8c911be0517b48b48))
