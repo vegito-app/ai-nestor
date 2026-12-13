@@ -129,47 +129,199 @@ endif
 
 NESTOR_DOCKER_BUILDX_ENABLE_MAC_BUILDER ?= false
 
-nestor-docker-buildx-setup:
-	@echo "🔨  Creating buildx context $(NESTOR_DOCKER_BUILDX_NAME)"
-	@docker buildx inspect $(NESTOR_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
+
+# Ajout d'un context docker distant pour le Mac
+vegito-docker-context-arm:
+	@echo "🔨  Creating buildx context $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)"
+	@$(DOCKER) context inspect $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
+	  $(DOCKER) context create $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) --docker "host=$(VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT)"
+.PHONY: vegito-docker-context-arm
+
+vegito-docker-context-arm-rm:
+	@echo "🔨  Removing buildx context $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)"
+	@$(DOCKER) context rm $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) || true
+.PHONY: vegito-docker-context-arm-rm
+
+vegito-docker-clean-all:
+	@$(MAKE) -j \
+	  vegito-docker-clean \
+	  vegito-docker-buildx-clean \
+	  vegito-docker-buildx-cache-clean
+.PHONY: vegito-docker-clean-all
+ 
+VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER ?= false
+
+ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
+VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS += memory=20g
+endif
+
+VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG ?= $(LOCAL_DIR)/buildkitd-arm64.toml
+
+vegito-docker-buildx-setup:
+	@echo "🔨  Creating buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
+ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
+	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
 	  docker context use default && \
 	  docker buildx create \
-	    --name $(NESTOR_DOCKER_BUILDX_NAME) \
+	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
 	    --driver docker-container \
 	    --use \
-	    $(NESTOR_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%") \
-	    --platform linux/arm64 \
-	    --platform linux/amd64; \
+	    --platform linux/amd64 \
+	    $(VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%"); \
 	}
-ifeq ($(NESTOR_DOCKER_BUILDX_ENABLE_MAC_BUILDER),true)
-	@$(MAKE) nestor-docker-context-arm
-	@docker buildx inspect $(NESTOR_DOCKER_BUILDX_NAME) | grep $(NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
+	@$(MAKE) vegito-docker-context-arm
+	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) | grep $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
 	  docker buildx create \
+		--buildkitd-config $(VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG) \
 	    --append \
-	    --name $(NESTOR_DOCKER_BUILDX_NAME) \
-	    $(NESTOR_DOCKER_BUILDX_ARM_BUILDER_NAME) \
-	    --platform linux/arm64
+	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
+	    --platform linux/arm64 \
+	    $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)
+else
+	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
+	  docker context use default && \
+	  docker buildx create \
+	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
+	    --driver docker-container \
+		--driver-opt memory=8g \
+		--buildkitd-config $(VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG) \
+	    --use \
+	    --platform linux/arm64 \
+	    --platform linux/amd64 \
+	    $(VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%"); \
+	}
+	@docker run --privileged --rm tonistiigi/binfmt --install all
 endif
-	@docker buildx inspect --bootstrap
-.PHONY: nestor-docker-buildx-setup
+	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) --bootstrap
+	@$(MAKE) vegito-docker-buildx-configure-dns
+.PHONY: vegito-docker-buildx-setup
 
-nestor-docker-buildx-rm:
-	@echo "🔨  Removing buildx context $(NESTOR_DOCKER_BUILDX_NAME)"
-	@-docker buildx rm $(NESTOR_DOCKER_BUILDX_NAME)
-.PHONY: nestor-docker-buildx-rm
+vegito-docker-buildx-rm:
+	@echo "🔨  Removing buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
+	@-$(DOCKER) buildx rm $(VEGITO_DOCKER_BUILDX_NAME)
+.PHONY: vegito-docker-buildx-rm
 
-nestor-docker-buildx-clean:
+vegito-docker-buildx-clean:
 	@echo "🧹 Cleaning up Docker Buildx cache..."
-	@docker buildx prune --all --force
-.PHONY: nestor-docker-buildx-clean
+	@$(DOCKER) buildx prune --all --force
+.PHONY: vegito-docker-buildx-clean
 
-nestor-docker-buildx-cache-clean: 
+vegito-docker-buildx-cache-clean: 
 	@echo "🧹 Cleaning up Docker Buildx cache..."
 	@bash -c '\
-	  for i in $$(find . -name "nestor-docker-buildx-cache" -type d) ; do \
+	  for i in $$(find . -name "vegito-docker-buildx-cache" -type d) ; do \
 	    echo $$i ; \
 	    echo Removing $$(du -sh $$i) ; \
 		rm -rf $$i ; \
 	  done \
 	'
-.PHONY: nestor-docker-buildx-cache-clean
+.PHONY: vegito-docker-buildx-cache-clean
+
+# Force the local Docker gateway DNS for the native BuildKit daemon.
+# This avoids inheriting the LAN DHCP DNS, which cannot resolve Vegito registries.
+VEGITO_DOCKER_BUILDX_NATIVE_DNS ?= 172.16.0.1
+
+vegito-docker-buildx-configure-dns:
+	@echo "🔧 Configuring native BuildKit DNS: $(VEGITO_DOCKER_BUILDX_NATIVE_DNS)"
+	@docker --context default exec \
+		buildx_buildkit_$(VEGITO_DOCKER_BUILDX_NAME)0 \
+		sh -c 'printf "nameserver %s\n" "$(VEGITO_DOCKER_BUILDX_NATIVE_DNS)" > /etc/resolv.conf'
+.PHONY: vegito-docker-buildx-configure-dns
+
+# Ajout d'un context docker distant pour le Mac
+vegito-docker-context-arm:
+	@echo "🔨  Creating buildx context $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)"
+	@$(DOCKER) context inspect $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
+	  $(DOCKER) context create $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) --docker "host=$(VEGITO_DOCKER_BUILDX_ARM_BUILDER_ENDPOINT)"
+.PHONY: vegito-docker-context-arm
+
+vegito-docker-context-arm-rm:
+	@echo "🔨  Removing buildx context $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)"
+	@$(DOCKER) context rm $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) || true
+.PHONY: vegito-docker-context-arm-rm
+
+vegito-docker-clean-all:
+	@$(MAKE) -j \
+	  vegito-docker-clean \
+	  vegito-docker-buildx-clean \
+	  vegito-docker-buildx-cache-clean
+.PHONY: vegito-docker-clean-all
+ 
+VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER ?= false
+
+ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
+VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS += memory=20g
+endif
+
+VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG ?= $(LOCAL_DIR)/buildkitd-arm64.toml
+
+vegito-docker-buildx-setup:
+	@echo "🔨  Creating buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
+ifeq ($(VEGITO_DOCKER_BUILDX_ARM_ENABLE_BUILDER),true)
+	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
+	  docker context use default && \
+	  docker buildx create \
+	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
+	    --driver docker-container \
+	    --use \
+	    --platform linux/amd64 \
+	    $(VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%"); \
+	}
+	@$(MAKE) vegito-docker-context-arm
+	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) | grep $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME) >/dev/null 2>&1 || \
+	  docker buildx create \
+		--buildkitd-config $(VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG) \
+	    --append \
+	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
+	    --platform linux/arm64 \
+	    $(VEGITO_DOCKER_BUILDX_ARM_BUILDER_NAME)
+else
+	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || { \
+	  docker context use default && \
+	  docker buildx create \
+	    --name $(VEGITO_DOCKER_BUILDX_NAME) \
+	    --driver docker-container \
+		--driver-opt memory=8g \
+		--buildkitd-config $(VEGITO_DOCKER_BUILDKITD_ARM64_CONFIG) \
+	    --use \
+	    --platform linux/arm64 \
+	    --platform linux/amd64 \
+	    $(VEGITO_DOCKER_BUILDX_CREATE_DRIVER_OPTS:%=--driver-opt "%"); \
+	}
+	@docker run --privileged --rm tonistiigi/binfmt --install all
+endif
+	@docker buildx inspect $(VEGITO_DOCKER_BUILDX_NAME) --bootstrap
+	@$(MAKE) vegito-docker-buildx-configure-dns
+.PHONY: vegito-docker-buildx-setup
+
+vegito-docker-buildx-rm:
+	@echo "🔨  Removing buildx context $(VEGITO_DOCKER_BUILDX_NAME)"
+	@-$(DOCKER) buildx rm $(VEGITO_DOCKER_BUILDX_NAME)
+.PHONY: vegito-docker-buildx-rm
+
+vegito-docker-buildx-clean:
+	@echo "🧹 Cleaning up Docker Buildx cache..."
+	@$(DOCKER) buildx prune --all --force
+.PHONY: vegito-docker-buildx-clean
+
+vegito-docker-buildx-cache-clean: 
+	@echo "🧹 Cleaning up Docker Buildx cache..."
+	@bash -c '\
+	  for i in $$(find . -name "vegito-docker-buildx-cache" -type d) ; do \
+	    echo $$i ; \
+	    echo Removing $$(du -sh $$i) ; \
+		rm -rf $$i ; \
+	  done \
+	'
+.PHONY: vegito-docker-buildx-cache-clean
+
+# Force the local Docker gateway DNS for the native BuildKit daemon.
+# This avoids inheriting the LAN DHCP DNS, which cannot resolve Vegito registries.
+VEGITO_DOCKER_BUILDX_NATIVE_DNS ?= 172.16.0.1
+
+vegito-docker-buildx-configure-dns:
+	@echo "🔧 Configuring native BuildKit DNS: $(VEGITO_DOCKER_BUILDX_NATIVE_DNS)"
+	@docker --context default exec \
+		buildx_buildkit_$(VEGITO_DOCKER_BUILDX_NAME)0 \
+		sh -c 'printf "nameserver %s\n" "$(VEGITO_DOCKER_BUILDX_NATIVE_DNS)" > /etc/resolv.conf'
+.PHONY: vegito-docker-buildx-configure-dns
