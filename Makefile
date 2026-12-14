@@ -17,6 +17,7 @@ VERSION ?= $(LOCAL_VERSION)
 
 export NESTOR_PUBLIC_REPOSITORY ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)
 
+include lab.mk
 include compose.mk
 include docker.mk
 include nestor.mk
@@ -26,18 +27,15 @@ include .devcontainer/devcontainer.mk
 
 # Local/dev: build all images without pushing them.
 # Tags are generated for all configured registries.
-images: nestor-docker-images
+images: vegito-docker-images
 .PHONY: images
 
 # CI: build and push all images in parallel.
 # Fastest path; requires runners with enough CPU, RAM and disk I/O.
-images-ci:  \
-docker-login \
-nestor-docker-images-multi-registry-release
+images-ci: vegito-docker-images-multi-registry-release
 .PHONY: images-ci
 
-images-pull: \
-nestor-docker-compose-images-pull-parallel
+images-pull: vegito-docker-compose-images-pull-parallel
 .PHONY: images-pull
 
 images-push: \
@@ -51,7 +49,7 @@ devcontainer: devcontainer-vscode
 devcontainer-codespaces: devcontainer-vscode-codespaces
 .PHONY: devcontainer-codespaces
 
-docker-login: nestor-docker-login-dockerhub
+docker-login: vegito-docker-login
 .PHONY: docker-login
 
 llmfit-recommend: nestor-llmfit-recommend
@@ -67,7 +65,7 @@ server-rebuild: images
 	@$(MAKE) nestor-container-up
 .PHONY: server-rebuild
 
-docker-tags-md-ci: local-release-docker-build-tags-list-ci-md
+docker-tags-md-ci: vegito-docker-buildx-tags-list-ci-md
 .PHONY: docker-tags-md-ci
 
 docker-login: vegito-docker-login

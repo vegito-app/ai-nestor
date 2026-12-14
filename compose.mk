@@ -52,24 +52,24 @@ $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull):
 	@$(NESTOR_DOCKER_COMPOSE) pull $(@:%-image-pull=%)
 .PHONY: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull)
 
-nestor-docker-compose-images-pull: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull)
-.PHONY: nestor-docker-compose-images-pull
+vegito-docker-compose-images-pull: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull)
+.PHONY: vegito-docker-compose-images-pull
 
-nestor-docker-compose-images-pull-parallel: 
+vegito-docker-compose-images-pull-parallel: 
 	@echo "⬇︎ Pulling all local docker compose images..."
-	@$(MAKE) -j nestor-docker-compose-images-pull
-.PHONY: nestor-docker-compose-images-pull-parallel
+	@$(MAKE) -j vegito-docker-compose-images-pull
+.PHONY: vegito-docker-compose-images-pull-parallel
 
-nestor-docker-compose-images-pull: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull)
-.PHONY: nestor-docker-compose-images-pull
+vegito-docker-compose-images-pull: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-pull)
+.PHONY: vegito-docker-compose-images-pull
 
-nestor-docker-compose-images-push: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-push) nestor-dev-docker-image-push
-.PHONY: nestor-docker-compose-images-push
+vegito-docker-compose-images-push: $(NESTOR_DOCKER_COMPOSE_SERVICES:%=%-image-push) nestor-dev-docker-image-push
+.PHONY: vegito-docker-compose-images-push
 
-nestor-docker-compose-network-rm-dev: 
+vegito-docker-compose-network-rm-dev: 
 	@echo "🗑️  Removing the docker network used"
 	@-docker network rm $(COMPOSE_PROJECT_NAME)_dev
-.PHONY: nestor-docker-compose-network-rm-dev
+.PHONY: vegito-docker-compose-network-rm-dev
 
 nestor-containers-up: $(NESTOR_DOCKER_COMPOSE_SERVICES)
 .PHONY: nestor-containers-up

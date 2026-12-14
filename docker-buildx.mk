@@ -83,7 +83,7 @@ $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-buildx-%-images-release-ci):
 	@$(LOCAL_DOCKER_BUILDX_BAKE) --push $(@:vegito-docker-buildx-%-images-ci=%-ci)
 .PHONY: $(VEGITO_DOCKER_REGISTRIES:%=vegito-docker-buildx-%-images-release-ci)
 
-VEGITO_DOCKER_BUILDX_BUILD_GROUPS ?= \
+VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS ?= \
 vegito-release # \
 # 	release \
 # 	local-project-builder \

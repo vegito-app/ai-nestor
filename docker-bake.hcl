@@ -100,25 +100,17 @@ variable "VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT" {
   default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-golang-${VEGITO_DOCKER_VERSION}"
 }
 
-group "vegito-nestor-applications" {
+group "vegito-release" {
   targets = [
     "vegito-nestor",
     "vegito-nestor-lite",
   ]
 }
 
-group "vegito-nestor-applications-ci" {
+group "vegito-release-ci" {
   targets = [
     "vegito-nestor-ci",
     "vegito-nestor-lite-ci",
-  ]
-}
-
-group "vegito-nestor-ci" {
-  description = "Build and push Nestor images"
-  targets = [
-    "vegito-nestor-version-ci",
-    "vegito-nestor-latest-ci",
   ]
 }
 
@@ -155,6 +147,13 @@ target "vegito-nestor-version-ci" {
     ] : []
   )
   platforms = platforms
+}
+
+group "vegito-nestor-ci" {
+  targets = [
+    "vegito-nestor-version-ci",
+    "vegito-nestor-latest-ci",
+  ]
 }
 
 target "vegito-nestor-latest-ci" {
@@ -268,6 +267,15 @@ target "vegito-nestor-lite" {
       "type=local,mode=max,dest=${NESTOR_LITE_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_LATEST}"
     ] : []
   )
+}
+
+
+group "vegito-nestor-lite-ci" {
+  description = "Build and push Nestor images"
+  targets = [
+    "vegito-nestor-lite-version-ci",
+    "vegito-nestor-lite-latest-ci",
+  ]
 }
 
 target "vegito-nestor-lite-version-ci" {

@@ -22,18 +22,18 @@ nestor-ai-network-ensure:
 	@echo "✅ Ensured Nestor AI network exists."
 .PHONY: nestor-ai-network-ensure
 
-NESTOR_DOCKER_BUILDX_BAKE ?= docker buildx bake --progress=plain \
+VEGITO_DOCKER_BUILDX_BAKE ?= docker buildx bake --progress=plain \
 	-f $(NESTOR_DIR)/docker-bake.hcl
 
-NESTOR_DOCKER_BUILDX_BAKE_IMAGES ?= \
+VEGITO_DOCKER_BUILDX_BAKE_IMAGES ?= \
 	nestor
 
-$(NESTOR_DOCKER_BUILDX_BAKE_IMAGES:%=vegito-%-image): nestor-docker-buildx-setup
-	@$(NESTOR_DOCKER_BUILDX_BAKE) --print $(@:%-image=%) 2>&1 | tee $@.make-logs
-	@$(NESTOR_DOCKER_BUILDX_BAKE) --load $(@:%-image=%) 2>&1 | tee -a $@.make-logs
-.PHONY: $(NESTOR_DOCKER_BUILDX_BAKE_IMAGES:%=vegito-%-image)
+$(VEGITO_DOCKER_BUILDX_BAKE_IMAGES:%=vegito-%-image): vegito-docker-buildx-setup
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:%-image=%) 2>&1 | tee $@.make-logs
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --load $(@:%-image=%) 2>&1 | tee -a $@.make-logs
+.PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_IMAGES:%=vegito-%-image)
 
-$(NESTOR_DOCKER_BUILDX_BAKE_IMAGES:%=vegito-%-image-ci): nestor-docker-buildx-setup
-	@$(NESTOR_DOCKER_BUILDX_BAKE) --print $(@:%-image-ci=%-ci)
-	@$(NESTOR_DOCKER_BUILDX_BAKE) --push $(@:%-image-ci=%-ci)
-.PHONY: $(NESTOR_DOCKER_BUILDX_BAKE_IMAGES:%=vegito-%-image-ci)
+$(VEGITO_DOCKER_BUILDX_BAKE_IMAGES:%=vegito-%-image-ci): vegito-docker-buildx-setup
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:%-image-ci=%-ci)
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --push $(@:%-image-ci=%-ci)
+.PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_IMAGES:%=vegito-%-image-ci)
