@@ -2,7 +2,7 @@ services:
   dev:
     tty: true
     restart: unless-stopped
-    image: ${VEGITO_DOCKER_PUBLIC_REPOSITORY:-docker.io/vegitoapp}/vegito-docker:trixie-debian-vault-project-golang-docker-${VEGITO_DOCKER_VERSION:-v0.0.53}
+    image: ${VEGITO_DOCKER_PUBLIC_REPOSITORY:-docker.io/vegitoapp}/vegito-docker:trixie-debian-vault-project-golang-docker-${VEGITO_DOCKER_VERSION:-v0.0.55}
     environment:
       VEGITO_DOCKERHUB_PAT: ${VEGITO_DOCKERHUB_PAT}
       VEGITO_DOCKERHUB_USERNAME: ${VEGITO_DOCKERHUB_USERNAME}
