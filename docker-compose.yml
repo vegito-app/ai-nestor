@@ -6,7 +6,7 @@ networks:
 services:
   nestor:
     restart: unless-stopped
-    image: ${NESTOR_IMAGE_VERSION:-${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest}
+    image: ${NESTOR_IMAGE_VERSION:-registry-public.vegito.app/vegito-app/vegito-ai-nestor:nestor-v0.0.2}
     environment:
       AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
       DOCKER_HOST: unix:///run/user/1000/docker.sock
@@ -39,9 +39,15 @@ services:
       - "${NESTOR_HERMES_DASHBOARD_PORT:-9119}:9229/tcp" # Hermes dashboard
     volumes:
       - /workspaces:/workspaces
+
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
-      # Shared volumes for Ollama models and cache
-      - ${AI_WORKSPACES:-/workspaces/ai}:/workspaces/ai:rw
+
+      - type: bind
+        source: ${AI_WORKSPACES:-/workspaces/ai}
+        target: /workspaces/ai
+        read_only: false
+        bind:
+          create_host_path: false
     privileged: true
     env_file:
       - ${ENV_FILE:-.env}
