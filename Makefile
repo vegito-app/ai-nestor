@@ -28,8 +28,6 @@ endif
 
 VERSION ?= $(LOCAL_VERSION)
 
-export NESTOR_PUBLIC_REPOSITORY ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)
-
 include lab.mk
 include compose.mk
 include docker.mk

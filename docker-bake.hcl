@@ -3,11 +3,11 @@ variable "NESTOR_PUBLIC_REPOSITORY" {
 }
 
 variable "NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME" {
-  default = "${NESTOR_PUBLIC_REPOSITORY}/vegito-nestor-public"
+  default = "${NESTOR_PUBLIC_REPOSITORY}/vegito-nestor"
 }
 
 # variable "NESTOR_PRIVATE_IMAGES_BASE_NAME" {
-#   default = "${NESTOR_PUBLIC_REPOSITORY}/vegito-nestor-private"
+#   default = "${NESTOR_PUBLIC_REPOSITORY}/vegito-nestor"
 # }
 
 variable "NESTOR_DIR" {
@@ -48,7 +48,7 @@ variable "ENABLE_LOCAL_CACHE" {
   type    = bool
 }
 
-variable "VEGITO_CACHE_REPOSITORY" {
+variable "VEGITO_DOCKER_CACHE_REPOSITORY" {
   default = "vegito-docker-repository-cache"
 }
 
@@ -73,7 +73,7 @@ variable "NESTOR_IMAGE_DOCKER_BUILDX_LOCAL_CACHE_READ_LATEST" {
 }
 
 variable "NESTOR_CACHE_IMAGES_BASE" {
-  default = "${VEGITO_CACHE_REPOSITORY}/vegito-nestor"
+  default = "${VEGITO_DOCKER_CACHE_REPOSITORY}/vegito-nestor"
 }
 
 variable "NESTOR_IMAGE_REGISTRY_CACHE" {
