@@ -6,7 +6,7 @@ NESTOR_DEVCONTAINER_DOCKER_COMPOSE_VSCODE ?= $(NESTOR_DOCKER_COMPOSE) \
 
 devcontainer-vscode: \
 ensure-vscode-store-volume \
-nestor-docker-login
+vegito-docker-login
 	@echo "🟢 Starting Devcontainer VSCode..."
 	NESTOR_DOCKER_COMPOSE="$(NESTOR_DOCKER_COMPOSE)" \
 	  $(MAKE) nestor-container-config-show dev
@@ -25,14 +25,14 @@ NESTOR_DOCKER_COMPOSE_CODESPACES ?= $(NESTOR_DEVCONTAINER_DOCKER_COMPOSE_VSCODE)
 # gcloud-auth-serviceaccount-activate \
 
 devcontainer-vscode-github-codespaces: \
-nestor-docker-login
+vegito-docker-login
 	@echo "🟢 Starting Github Codespaces VSCode environment..."
 	@NESTOR_DEVCONTAINER_DOCKER_COMPOSE_VSCODE="$(NESTOR_DOCKER_COMPOSE_CODESPACES)" \
 	  $(MAKE) dev
 	@echo "🟢 Github Codespaces VSCode environment is up and running."
 .PHONY: devcontainer-vscode-github-codespaces
 
-nestor-docker-buildx-setup-github-codespaces:
+vegito-docker-buildx-setup-github-codespaces:
 	@-docker buildx inspect $(NESTOR_DOCKER_BUILDX_NAME) >/dev/null 2>&1 || \
 	-docker buildx create \
 	  --name $(NESTOR_DOCKER_BUILDX_NAME) \
@@ -46,7 +46,7 @@ nestor-docker-buildx-setup-github-codespaces:
 
 NESTOR_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES ?= $(NESTOR_DOCKER_COMPOSE_SERVICES)
 
-$(NESTOR_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES:%=devcontainer-vscode-%): nestor-docker-login
+$(NESTOR_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES:%=devcontainer-vscode-%): vegito-docker-login
 	@echo "🟢 Starting $(@:devcontainer-vscode-%=%) for vscode-server ..."
 	NESTOR_DOCKER_COMPOSE="$(NESTOR_DEVCONTAINER_DOCKER_COMPOSE_VSCODE)" \
 	  $(MAKE) nestor-container-config-show $(@:devcontainer-vscode-%=%)
