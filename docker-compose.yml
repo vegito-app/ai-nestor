@@ -6,7 +6,7 @@ networks:
 services:
   nestor:
     restart: unless-stopped
-    image: ${NESTOR_IMAGE_VERSION:-registry-public.vegito.app/vegito-app/vegito-ai-nestor:nestor-v0.0.2}
+    image: ${NESTOR_IMAGE_VERSION:-registry-public.vegito.app/vegito-app/vegito-ai-nestor:nestor-${VERSION}}
     environment:
       AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
       DOCKER_HOST: unix:///run/user/1000/docker.sock

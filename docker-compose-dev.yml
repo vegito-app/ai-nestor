@@ -39,6 +39,7 @@ services:
       # Docker socket for external Docker control
       - /var/run/docker.sock:/var/run/docker.sock
   nestor:
+    image: registry-public.vegito.app/vegito-app/vegito-ai-nestor:nestor-v0.0.2
     ports:
       - "${MATTERMOST_COMPOSE_DOCKERD_PORT:-23790}:2375/tcp"
     volumes:
