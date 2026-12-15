@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.2](https://github.com/vegito-app/ai-nestor/compare/v0.0.1...v0.0.2) (2026-12-15)
+
+
+### Features
+
+* **docker:** ajuster les variables de configuration pour le dépôt et les images Docker ([8ebf09d](https://github.com/vegito-app/ai-nestor/commit/8ebf09d3070e93cc69b3701c982ef6adaa12cb67))
+* **docker:** ajuster les variables de configuration pour le dépôt et les images Docker ([394f2e1](https://github.com/vegito-app/ai-nestor/commit/394f2e190d64ea607597630896fd0c7060137919))
+* **docker:** mettre à jour la configuration des images Docker et ajuster les chemins des volumes ([da0686b](https://github.com/vegito-app/ai-nestor/commit/da0686bdff6accc1113bcf25a928935080c3acea))
+
+
+### Bug Fixes
+
+* **docker:** mettre à jour la version de l'image Docker à v0.0.55 ([655eb9f](https://github.com/vegito-app/ai-nestor/commit/655eb9fdf3f39a09d473ca2dbb8344aec569cbcb))
+
 ### [0.0.1](https://github.com/vegito-app/ai-nestor/compare/v0.0.0...v0.0.1) (2026-12-14)
 
 
