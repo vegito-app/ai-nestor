@@ -6,7 +6,7 @@ NESTOR_DOCKER_COMPOSE_SERVICES ?= nestor
 
 nestor-container-config-show:
 	@echo "📦 Showing container configuration..."
-	$(NESTOR_DOCKER_COMPOSE) config
+	@$(NESTOR_DOCKER_COMPOSE) config
 .PHONY: nestor-container-config-show
 
 NESTOR_CONTAINER_EXEC ?= $(NESTOR_DOCKER_COMPOSE) exec nestor
