@@ -93,7 +93,7 @@ variable "VEGITO_DOCKER_VERSION" {
 }
 
 variable "VEGITO_DOCKER_NESTOR_DEBIAN_CONTEXT" {
-  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-obs-vscode-golang-ai-dockerd-${VEGITO_DOCKER_VERSION}"
+  default = "docker-image://${NESTOR_PUBLIC_REPOSITORY}/vegito-docker:trixie-debian-project-obs-vscode-desktop-x-golang-ai-dockerd-${VEGITO_DOCKER_VERSION}"
 }
 
 variable "VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT" {
