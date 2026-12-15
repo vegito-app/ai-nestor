@@ -75,11 +75,39 @@ ai-runtime-start.sh &
 bg_pids+=("$!")
 
 {
-  until test -f /tmp/.ai-runtime-ready; do
-    echo "⏳ Waiting for to Ai runtime start..."
+export HERMES_WEBUI_PYTHON="${HERMES_WEBUI_PYTHON:-${HOME}/hermes/.venv/bin/python}"
+
+"${HERMES_WEBUI_PYTHON}" bootstrap.py &
+
+hermes_webui_pid=$!
+hermes_webui_timeout="${HERMES_WEBUI_STARTUP_TIMEOUT:-300}"
+
+deadline=$((SECONDS + hermes_webui_timeout))
+
+until nc -z "${hermes_webui_host}" "${hermes_webui_port}"; do
+
+    if ! kill -0 "${hermes_webui_pid}" 2>/dev/null; then
+        echo "❌ Hermes WebUI bootstrap exited unexpectedly" >&2
+
+        exit_code=0
+        wait "${hermes_webui_pid}" || exit_code=$?
+
+        echo "Exit code: ${exit_code}" >&2
+        exit 1
+    fi
+
+    if (( SECONDS >= deadline )); then
+        echo "❌ Hermes WebUI startup timeout" >&2
+        kill "${hermes_webui_pid}" 2>/dev/null || true
+        exit 1
+    fi
+
+    echo "⏳ Waiting for Hermes WebUI to be ready..."
     sleep 1
-  done
-  echo "✅ service dockerd ready"
+
+done
+
+echo "✅ Hermes WebUI is ready"
 } 
 
 until curl -s http://${ollama_listen_addr}; do
