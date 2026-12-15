@@ -21,16 +21,25 @@ trap kill_jobs EXIT
 
 echo "🤖 Starting Nestor runtime..."
 
-desktop-x-start.sh &
-bg_pids+=("$!")
+if [[ "${HERMES_DESKTOP:-false}" == "true" ]]; then
+  if ! command -v desktop-x-start.sh >/dev/null 2>&1; then
+    echo "❌ Desktop-X requested but not installed" >&2
+    exit 1
+  fi
 
-{
-  until test -f /tmp/.xdisplay-ready; do
-    echo "⏳ Waiting for desktop-x to start..."
-    sleep 1
-  done
-  echo "✅ service xdisplay ready"
-}
+  desktop-x-start.sh &
+  bg_pids+=("$!")
+  {
+    until test -f /tmp/.xdisplay-ready; do
+      echo "⏳ Waiting for desktop-x to start..."
+      sleep 1
+    done
+    echo "✅ service xdisplay ready"
+  }
+else
+  echo "⏭️ Desktop-X disabled"
+fi
+
 
 debian-dind-start.sh &
 bg_pids+=("$!")
