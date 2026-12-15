@@ -14,8 +14,8 @@ vegito-docker-gcr-login: gcloud-auth-docker
 	@$(DOCKER) login $(GOOGLE_CLOUD_PROJECT_DOCKER_REGISTRY)
 .PHONY: vegito-docker-gcr-login
 
--include docker-io.mk
--include docker-buildx.mk
+include docker-io.mk
+include docker-helpers.mk
 
 export VEGITO_DOCKER_REGISTRIES ?= lab
 
@@ -63,3 +63,24 @@ vegito-docker-clean-all:
 vegito-docker-tags-md-ci: vegito-docker-buildx-tags-list-ci-md
 .PHONY: vegito-docker-tags-md-ci
 
+$(VEGITO_DOCKER_BUILDX_BAKE_TARGETS:%=vegito-docker-buildx-%-images-update-local):
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:vegito-docker-buildx-%-images-update-local=vegito-%)
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --load $(@:vegito-docker-buildx-%-images-update-local=vegito-%)
+.PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS:%=vegito-docker-buildx-%-images-update-local)
+
+$(VEGITO_DOCKER_BUILDX_BAKE_TARGETS:%=vegito-docker-buildx-%-images-update):
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:vegito-docker-buildx-%-images-update=vegito-%-ci)
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --push $(@:vegito-docker-buildx-%-images-update=vegito-%-ci)
+.PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS:%=vegito-docker-buildx-%-images-update)
+
+VEGITO_DOCKER_IMAGES_RELEASE_TARGET ?= vegito-release
+
+vegito-docker-buildx-images-release:
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --load $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)
+.PHONY: vegito-docker-buildx-images-release
+
+vegito-docker-buildx-images-release-ci:
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)-ci
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --push $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)-ci
+.PHONY: vegito-docker-buildx-images-release-ci
