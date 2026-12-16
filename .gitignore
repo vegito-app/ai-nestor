@@ -10,3 +10,5 @@ _*
 .hermes-webui
 .hermes-agent
 .vscode/
+/docker-graphs/
+/docker-tags.md
