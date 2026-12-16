@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.5](https://github.com/vegito-app/ai-nestor/compare/v0.0.4...v0.0.5) (2026-12-16)
+
+
+### Bug Fixes
+
+* **container-entrypoint:** rétablir le lancement de nestor compose dans le script d'entrée ([60dfc91](https://github.com/vegito-app/ai-nestor/commit/60dfc9167a12f30f587993bb510fe7fb8a383d00))
+* **container-install:** améliorer la gestion de la persistance du cache pip ([d92451a](https://github.com/vegito-app/ai-nestor/commit/d92451a11cc9d2dd0e29124c75c22ef7676e094c))
+* **docker-bake:** mettre à jour le nom de l'image publique Nestor ([c0d2063](https://github.com/vegito-app/ai-nestor/commit/c0d20639aafefad4ba1d31369793b3abb30c5273))
+
 ### [0.0.4](https://github.com/vegito-app/ai-nestor/compare/v0.0.3...v0.0.4) (2026-12-16)
 
 
