@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.3](https://github.com/vegito-app/ai-nestor/compare/v0.0.2...v0.0.3) (2026-12-16)
+
+
+### Features
+
+* **docker:** ajouter des cibles de construction et de gestion des images Docker pour Nestor ([0c4db59](https://github.com/vegito-app/ai-nestor/commit/0c4db59d5f9512f791021beae9d81782df04b8c9))
+* **docker:** ajouter un fichier docker-helper.mk pour la gestion des helpers Docker ([a736e79](https://github.com/vegito-app/ai-nestor/commit/a736e79119747a447918e1a1689f170b76b313a2))
+* **docker:** remplacer les références de 'nestor-docker-login' par 'vegito-docker-login' dans le fichier devcontainer.mk ([cce8aa3](https://github.com/vegito-app/ai-nestor/commit/cce8aa32dff6c45a9b1c747ee2ab0018551c01c7))
+
+
+### Bug Fixes
+
+* **compose:** ajouter un symbole @ pour exécuter la commande de configuration du conteneur ([bb7e77f](https://github.com/vegito-app/ai-nestor/commit/bb7e77fc58013de770b429b2ec48d647fc12f204))
+* **container-agent:** améliorer la gestion du démarrage de Hermes WebUI avec des délais d'attente et des vérifications d'état ([944e150](https://github.com/vegito-app/ai-nestor/commit/944e15069f7d3a9aeeea8690e34d6172f48bdd50))
+* **container-agent:** vérifier l'installation de Desktop-X avant de le démarrer ([3ac5ba5](https://github.com/vegito-app/ai-nestor/commit/3ac5ba5e171faf4b7867b0ada6ac8de28e1cda1b))
+* **container-install:** améliorer la persistance du cache pip et la gestion des erreurs lors de l'installation de Hermes WebUI ([196ac63](https://github.com/vegito-app/ai-nestor/commit/196ac635c97adab8c0e2ac225cc818755367a161))
+* **docker:** corriger la version de l'image Nestor dans docker-compose.yml ([3fd2ff9](https://github.com/vegito-app/ai-nestor/commit/3fd2ff99d1f11d3385d64d0786b6a5ba1df892ca))
+* **docker:** mettre à jour la version des images publiques Docker à v0.0.57 ([6ba351e](https://github.com/vegito-app/ai-nestor/commit/6ba351ef597321edb1a35971bc6a8af342264b15))
+* **docker:** mettre à jour le contexte Debian pour l'image Docker Nestor ([9f1c937](https://github.com/vegito-app/ai-nestor/commit/9f1c9374f58090336cf26f4fdfccdb11039e6b72))
+
 ### [0.0.2](https://github.com/vegito-app/ai-nestor/compare/v0.0.1...v0.0.2) (2026-12-15)
 
 
