@@ -28,37 +28,47 @@ export NESTOR_LOGS_PATH=${NESTOR_LOGS_DIR}/nestor.log
 
 mkdir -p "${container_data}/hermes-webui"
 
-# Python/pip cache persistence.
+# Python / pip cache persistence
 PIP_CACHE_DIR="${HOME}/.cache/pip"
 PIP_PERSISTENT_DIR="${container_data}/pip"
 
-mkdir -p "$(dirname "${PIP_CACHE_DIR}")"
-mkdir -p "${PIP_PERSISTENT_DIR}"
+mkdir -p "${HOME}/.cache" "${PIP_PERSISTENT_DIR}"
 
 PIP_PERSISTENT_DIR="$(realpath "${PIP_PERSISTENT_DIR}")"
 
-if [[ ! -L "${PIP_CACHE_DIR}" && -e "${PIP_CACHE_DIR}" ]]; then
+if [[ -L "${PIP_CACHE_DIR}" ]]; then
 
-    if [[ ! -d "${PIP_CACHE_DIR}" ]]; then
-        echo "Unexpected pip cache path." >&2
+    if [[ "$(readlink -f "${PIP_CACHE_DIR}")" != \
+          "${PIP_PERSISTENT_DIR}" ]]; then
+
+        echo "Unexpected pip cache symbolic link." >&2
         exit 1
+
     fi
 
-    # Preserve the existing cache.
-    cp -an "${PIP_CACHE_DIR}/." "${PIP_PERSISTENT_DIR}/"
+elif [[ -d "${PIP_CACHE_DIR}" ]]; then
 
-    rm -rf -- "${PIP_CACHE_DIR}"
+    backup_dir="$(mktemp -d "${HOME}/.cache/pip-backup.XXXXXXXX")"
+
+    mv -T "${PIP_CACHE_DIR}" "${backup_dir}/pip"
+
+elif [[ -e "${PIP_CACHE_DIR}" ]]; then
+
+    echo "Unexpected pip cache path." >&2
+    exit 1
 
 fi
 
 ln -sfnT "${PIP_PERSISTENT_DIR}" "${PIP_CACHE_DIR}"
+
+echo "📦 pip cache persistence enabled"
 
 # GIT_TERMINAL_PROMPT=0 empêche les demandes interactives de credentials Git, 
 # mais ne suffit pas à lui seul à empêcher les interactions SSH.
 export GIT_TERMINAL_PROMPT=0
 
 # Avec BatchMode=yes, le démarrage échouera explicitement si la clé n'est pas autorisée 
-# ou si une authentification interactive est nécessaire.
+# ou si une authentification interactive e@st nécessaire.
 # Il faudra enregistrer préalablement la clé d'hôte GitHub vérifiée dans known_hosts.
 export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o StrictHostKeyChecking=yes}"
 
