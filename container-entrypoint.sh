@@ -10,11 +10,6 @@ set -euo pipefail
 #   fi
 # fi
 
-# 📱 Launch nestor compose
-if [ "${NESTOR_CONTAINER_INSTALL:-true}" = "true" ]; then
-    nestor-container-install.sh
-fi
-
 # 🚀 Setup background services
 
 # 🐧 Setup Debian
@@ -31,6 +26,11 @@ ai-entrypoint.sh echo "✅ AI runtime setup complete."
 
 # Write container capabilities
 nestor-container-capabilities-detect.sh
+
+# 📱 Launch nestor compose
+if [ "${NESTOR_CONTAINER_INSTALL:-true}" = "true" ]; then
+    nestor-container-install.sh
+fi
 
 # 📊 Start logging
 exec "$@"
