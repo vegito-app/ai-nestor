@@ -109,14 +109,27 @@ $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-buildx-group-tags-li
 	$(VEGITO_DOCKER_BUILDX_BAKE) --print $(@:%-docker-buildx-group-tags-list-ci=%-ci) | jq -r '.target | to_entries[] | .value.tags[]'
 .PHONY: $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS:%=%-docker-buildx-group-tags-list-ci)
 
+VEGITO_DOCKER_BAKE_RELEASE_MD ?= docker-bake-release-md
+VEGITO_DOCKER_BAKE_GRAPHS_DIR ?= docker-graphs
+
 vegito-docker-buildx-tags-list-ci-md:
 	@echo "### 🐳 Docker Release Image Tags (excluding latest):"
-	@set -e; \
+	@echo ""
+	@set -eu; \
+	tmpdir=$$(mktemp -d); \
+	trap 'rm -rf -- "$$tmpdir"' EXIT; \
 	for group in $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS); do \
-	  echo "#### Group: '$$group'"; \
-	  json="$$( $(VEGITO_DOCKER_BUILDX_BAKE) --print "$$group-ci" )" || exit 1; \
-	  printf '%s\n' "$$json" | jq -r '[.target[] | .tags[]? | select(endswith("latest") | not)] | unique | if length == 0 then "_no versioned tags_" else .[] | "- " + . end'; \
-	  echo ""; \
+	  $(VEGITO_DOCKER_BUILDX_BAKE) --print "$$group-ci" > "$$tmpdir/plan.json"; \
+	  if command -v "$(VEGITO_DOCKER_BAKE_RELEASE_MD)" >/dev/null 2>&1; then \
+	    jq -e -f docker-release-graph.jq "$$tmpdir/plan.json" > "$$tmpdir/docs.json"; \
+	    VERSION="$(VERSION)" "$(VEGITO_DOCKER_BAKE_RELEASE_MD)" \
+	      "$$group" "$$tmpdir/docs.json" "$(VEGITO_DOCKER_BAKE_GRAPHS_DIR)"; \
+	  else \
+	    echo "Warning: docker-bake-release-md unavailable; generating tags only" >&2; \
+	    echo "#### Group: '$$group'"; \
+	    jq -r '[.target[] | .tags[]? | select(endswith("latest") | not)] | unique | if length == 0 then "_no versioned tags_" else .[] | "- " + . end' "$$tmpdir/plan.json"; \
+	    echo ""; \
+	  fi; \
 	done
 .PHONY: vegito-docker-buildx-tags-list-ci-md
 
