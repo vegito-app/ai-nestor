@@ -3,7 +3,7 @@ variable "NESTOR_PUBLIC_REPOSITORY" {
 }
 
 variable "NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME" {
-  default = "${NESTOR_PUBLIC_REPOSITORY}/vegito-nestor"
+  default = "${NESTOR_PUBLIC_REPOSITORY}/vegito-ai-nestor"
 }
 
 # variable "NESTOR_PRIVATE_IMAGES_BASE_NAME" {
