@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 set -euo pipefail
 
@@ -28,39 +28,90 @@ export NESTOR_LOGS_PATH=${NESTOR_LOGS_DIR}/nestor.log
 
 mkdir -p "${container_data}/hermes-webui"
 
-# Python/pip cache
-# This allows you to persist your pip configuration across container rebuilds.
-PIP_CACHE_DIR=${HOME}/.cache/pip
-[ -d $PIP_CACHE_DIR ] && mv $PIP_CACHE_DIR ${PIP_CACHE_DIR}_back || true
-mkdir -p ${container_data}/pip ${PIP_CACHE_DIR}
-ln -sf ${container_data}/pip $PIP_CACHE_DIR
+# Python/pip cache persistence.
+PIP_CACHE_DIR="${HOME}/.cache/pip"
+PIP_PERSISTENT_DIR="${container_data}/pip"
+
+mkdir -p "$(dirname "${PIP_CACHE_DIR}")"
+mkdir -p "${PIP_PERSISTENT_DIR}"
+
+PIP_PERSISTENT_DIR="$(realpath "${PIP_PERSISTENT_DIR}")"
+
+if [[ ! -L "${PIP_CACHE_DIR}" && -e "${PIP_CACHE_DIR}" ]]; then
+
+    if [[ ! -d "${PIP_CACHE_DIR}" ]]; then
+        echo "Unexpected pip cache path." >&2
+        exit 1
+    fi
+
+    # Preserve the existing cache.
+    cp -an "${PIP_CACHE_DIR}/." "${PIP_PERSISTENT_DIR}/"
+
+    rm -rf -- "${PIP_CACHE_DIR}"
+
+fi
+
+ln -sfnT "${PIP_PERSISTENT_DIR}" "${PIP_CACHE_DIR}"
+
+# GIT_TERMINAL_PROMPT=0 empêche les demandes interactives de credentials Git, 
+# mais ne suffit pas à lui seul à empêcher les interactions SSH.
+export GIT_TERMINAL_PROMPT=0
+
+# Avec BatchMode=yes, le démarrage échouera explicitement si la clé n'est pas autorisée 
+# ou si une authentification interactive est nécessaire.
+# Il faudra enregistrer préalablement la clé d'hôte GitHub vérifiée dans known_hosts.
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes -o StrictHostKeyChecking=yes}"
 
 # Hermes WebUI
-hermes_webui_worktree=${HERMES_WEBUI_WORKTREE:-${PWD}/.hermes-webui}
-hermes_webui_repo=${HERMES_WEBUI_REPO:-https://github.com/nesquena/hermes-webui.git}
-hermes_webui_commit=${HERMES_WEBUI_COMMIT:-}
+hermes_webui_worktree="${HERMES_WEBUI_WORKTREE:-${PWD}/.hermes-webui}"
+hermes_webui_repo="${HERMES_WEBUI_REPO:-https://github.com/nesquena/hermes-webui.git}"
+hermes_webui_commit="${HERMES_WEBUI_COMMIT:-}"
 
-echo "📦 Installing hermes-webui"
+echo "📦 Installing Hermes WebUI"
 
 mkdir -p "$(dirname "${hermes_webui_worktree}")"
 
-if [ ! -d "${hermes_webui_worktree}/.git" ]; then
-    rm -rf "${hermes_webui_worktree}"
+# Never delete an existing worktree automatically.
+if [[ ! -e "${hermes_webui_worktree}/.git" ]]; then
+
+    if [[ -e "${hermes_webui_worktree}" ]]; then
+        echo "Existing Hermes WebUI directory is not a Git checkout." >&2
+        exit 1
+    fi
+
     echo "⬇️ Cloning Hermes WebUI..."
-    git clone "${hermes_webui_repo}" "${hermes_webui_worktree}"
+
+    GIT_TERMINAL_PROMPT=0 \
+        git clone \
+        "${hermes_webui_repo}" \
+        "${hermes_webui_worktree}"
+
 fi
 
-cd "${hermes_webui_worktree}"
+if [[ -n "${hermes_webui_commit}" ]]; then
 
-if [ -n "${hermes_webui_commit}" ]; then
-    echo "📌 Checkout Hermes WebUI commit ${hermes_webui_commit}"
-    git fetch --all --tags --prune
-    git checkout "${hermes_webui_commit}"
+    echo "📌 Checkout Hermes WebUI ${hermes_webui_commit}"
+
+    GIT_TERMINAL_PROMPT=0 \
+        git -C "${hermes_webui_worktree}" fetch \
+        --tags \
+        "${hermes_webui_repo}" \
+        "${hermes_webui_commit}"
+
+    git -C "${hermes_webui_worktree}" checkout \
+        --detach FETCH_HEAD
+
 else
+
     echo "📌 No HERMES_WEBUI_COMMIT specified, keeping current checkout"
+
 fi
 
-echo "📦 Hermes webui installation done"
+echo "📌 Hermes WebUI revision: $(
+    git -C "${hermes_webui_worktree}" rev-parse HEAD
+)"
+
+echo "📦 Hermes WebUI installation done"
 
 # Bashrc enhancements for better usability
 mkdir -p ~/.bashrc.d
