@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.4](https://github.com/vegito-app/ai-nestor/compare/v0.0.3...v0.0.4) (2026-12-16)
+
+
+### Features
+
+* **docs:** représenter les images externes des contextes Bake ([faa7f40](https://github.com/vegito-app/ai-nestor/commit/faa7f403032c446307471f419e44ed8f3bceb6de))
+* **make:** documenter les images Nestor et Lite par groupe Bake ([73942eb](https://github.com/vegito-app/ai-nestor/commit/73942ebd642f9e1af71e195ecf35722567beeaed))
+
 ### [0.0.3](https://github.com/vegito-app/ai-nestor/compare/v0.0.2...v0.0.3) (2026-12-16)
 
 
