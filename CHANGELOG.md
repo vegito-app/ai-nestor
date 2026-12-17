@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.6](https://github.com/vegito-app/ai-nestor/compare/v0.0.5...v0.0.6) (2026-12-17)
+
+
+### Bug Fixes
+
+* **docker.mk:** simplifier la génération de tags en supprimant le script jq obsolète ([f0da35e](https://github.com/vegito-app/ai-nestor/commit/f0da35e97e91d70225fa78093dba2e015587ca5e))
+
 ### [0.0.5](https://github.com/vegito-app/ai-nestor/compare/v0.0.4...v0.0.5) (2026-12-16)
 
 
