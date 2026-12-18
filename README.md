@@ -184,6 +184,46 @@ Hermes provides the agent framework, while Nestor provides its underlying execut
 
 AI Nestor does not aim to replace Hermes or reimplement its reasoning and agent management capabilities.
 
+### Local MCP server
+
+The installed Go binary can serve an agent over stdin/stdout. This mode starts
+neither the HTTP service nor the task loop and does not need Ollama, Docker,
+a desktop or a listening port. Start the binary directly inside the agent's
+environment. The container entrypoint writes startup messages to stdout and
+must not wrap a stdio session.
+
+Merge this example into the active Hermes profile's `config.yaml` and restart
+the client with MCP support installed. Adapt or remove the optional checkout
+flags. Paths are absolute **inside the container**.
+
+```yaml
+mcp_servers:
+  nestor:
+    command: /usr/local/bin/ai-nestor
+    args:
+      - mcp
+      - --repo
+      - api=/workspaces/api
+      - --repo
+      - web=/workspaces/web
+```
+
+With only `args: [mcp]`, the server advertises three tools.
+
+- `runtime_status` lists configured aliases and startup markers, not live health checks.
+- `project_root` uses the existing registry to return `LOCAL_WORKSPACE` or the process working directory.
+- `capabilities_list` reads `/tmp/nestor-capabilities.json`. A missing or malformed startup snapshot returns a tool error.
+
+Registering trusted checkouts adds `git_status` and `git_log` (20 subjects).
+Call either with e.g. `{"repo":"api"}`. Each command has a 10-second timeout
+and a 64 KiB output limit. Duplicate aliases and relative paths are rejected.
+Only register trusted local worktrees and Git configurations. Aliases select
+checkouts, not GitHub permissions or a sandbox. The server does not clone
+projects, grant credentials, expose shell tools, commit or push.
+
+For a local check, run `go test ./nestor/...`. The tests launch the stdio
+server, negotiate MCP and check discovery, calls and repository selection.
+
 ### Nestor Go Runtime
 
 The repository includes a native Go application exploring programmatic interactions between AI models and software engineering tools.
