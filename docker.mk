@@ -120,7 +120,8 @@ vegito-docker-buildx-tags-list-ci-md:
 	trap 'rm -rf -- "$$tmpdir"' EXIT; \
 	for group in $(VEGITO_DOCKER_BUILDX_BAKE_TARGETS_BUILD_GROUPS); do \
 		json="$$tmpdir/bake.json"; \
-		$(VEGITO_DOCKER_BUILDX_BAKE) --print "$$group-ci" > "$$json"; \
+		$(VEGITO_DOCKER_BUILDX_BAKE) --print "$$group-ci" > "$$tmpdir/plan.json"; \
+		jq -e -f "$(NESTOR_DIR)/docker-release-graph.jq" "$$tmpdir/plan.json" > "$$json"; \
 		VERSION="$(VERSION)" \
 			$(VEGITO_DOCKER_BAKE_RELEASE_MD) \
 				"$$group" \
