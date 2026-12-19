@@ -30,6 +30,7 @@ VERSION ?= $(LOCAL_VERSION)
 
 include lab.mk
 include compose.mk
+include docker-helpers.mk
 include docker.mk
 include nestor.mk
 include go.mk

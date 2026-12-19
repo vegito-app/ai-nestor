@@ -66,28 +66,28 @@ services:
     # - Extra host to the container to resolve the internal DNS unavailable
     extra_hosts:
       - "chat.vegito.app=10.5.5.7"
-    command: |
-      bash -c '
-      set -euxo pipefail
-      echo "🧼 Cleaning stale Desktop-X runtime state..."
+    # command: |
+    #   bash -c '
+    #   set -euxo pipefail
+    #   echo "🧼 Cleaning stale Desktop-X runtime state..."
 
-      rm -f /tmp/.xdisplay-ready
+    #   rm -f /tmp/.xdisplay-ready
 
-      pkill -f "Xwayland $${DISPLAY}" 2>/dev/null || true
-      pkill -f "weston.*$${WAYLAND_DISPLAY_NAME}" 2>/dev/null || true
+    #   pkill -f "Xwayland $${DISPLAY}" 2>/dev/null || true
+    #   pkill -f "weston.*$${WAYLAND_DISPLAY_NAME}" 2>/dev/null || true
 
-      rm -f "/tmp/.X11-unix/X$${DISPLAY#*:}"
-      rm -f "/tmp/.X$${DISPLAY#*:}-lock"
+    #   rm -f "/tmp/.X11-unix/X$${DISPLAY#*:}"
+    #   rm -f "/tmp/.X$${DISPLAY#*:}-lock"
 
-      rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}"
-      rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}.lock"
+    #   rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}"
+    #   rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}.lock"
 
-      echo "🧼 Cleaning stale Desktop-X runtime state... Done
+    #   echo "🧼 Cleaning stale Desktop-X runtime state... Done
 
-      # 🧼 Cleaning stale Docker runtime state..."
+    #   # 🧼 Cleaning stale Docker runtime state..."
 
-      # rm -f /tmp/.dockerd-ready
+    #   # rm -f /tmp/.dockerd-ready
 
-      # echo "🧼 Cleaning stale Docker runtime state... Done
-      nestor-agent-start.sh
-      '
+    #   # echo "🧼 Cleaning stale Docker runtime state... Done
+    #   nestor-agent-start.sh
+    #   '
