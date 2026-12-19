@@ -1,4 +1,4 @@
-export VEGITO_DOCKER_PUBLIC_IMAGES_VERSION ?= v0.0.57
+export VEGITO_DOCKER_PUBLIC_IMAGES_VERSION ?= v0.0.60
 
 # Google Cloud Registry (GCR) configuration
 GOOGLE_CLOUD_DOCKER_REGISTRY ?= $(GOOGLE_CLOUD_REGION)-docker.pkg.dev
@@ -15,7 +15,6 @@ vegito-docker-gcr-login: gcloud-auth-docker
 .PHONY: vegito-docker-gcr-login
 
 include docker-io.mk
-include docker-helpers.mk
 
 export VEGITO_DOCKER_REGISTRIES ?= lab
 
