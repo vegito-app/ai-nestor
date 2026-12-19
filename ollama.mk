@@ -9,7 +9,8 @@ NESTOR_OLLAMA_MODEL_SIZES ?= \
  14b \
  16b \
  30b-a3b \
- 30b
+ 30b \
+ 35b-a3b
 
 nestor-pull-ollama-models: $(NESTOR_OLLAMA_MODEL_SIZES:%=nestor-pull-ollama-%-models)
 	@echo "🧩 All models pulled successfully."
@@ -118,6 +119,18 @@ $(NESTOR_OLLAMA_30B_MODELS:%:30b=nestor-pull-ollama-30b-%-model):
 nestor-pull-ollama-30b-models: $(NESTOR_OLLAMA_30B_MODELS:%:30b=nestor-pull-ollama-30b-%-model)
 	@echo "All 30b models pulled successfully."
 .PHONY: nestor-pull-ollama-30b-models
+
+NESTOR_OLLAMA_35B_A3B_MODELS ?= \
+ qwen4:35b-a3b
+
+$(NESTOR_OLLAMA_35B_A3B_MODELS:%:35b-a3b=nestor-pull-ollama-35b-a3b-%-model):
+	@echo "Pulling model $(@:nestor-pull-ollama-35b-a3b-%-model=%) with ollama..."
+	$(NESTOR_OLLAMA) pull $(@:nestor-pull-ollama-35b-a3b-%-model=%):35b-a3b
+.PHONY: $(NESTOR_OLLAMA_35B_A3B_MODELS:%:35b-a3b=nestor-pull-ollama-35b-a3b-%-model)
+
+nestor-pull-ollama-35b-a3b-models: $(NESTOR_OLLAMA_35B_A3B_MODELS:%:35b-a3b=nestor-pull-ollama-35b-a3b-%-model)
+	@echo "All 35b-a3b models pulled successfully."
+.PHONY: nestor-pull-ollama-35b-a3b-models
 
 VEGITO_LAB_OLLAMA ?= http://ollama.vegito.lab:11434
 
