@@ -137,9 +137,6 @@ if [[ "$mode" == full ]]; then
     await_service dashboard 120 tcp 127.0.0.1 "$dashboard_port"
     proxy dashboard-proxy 127.0.0.1 "$dashboard_port" hermes-dashboard.vegito.lab 9229
     await_service dashboard-proxy 20 tcp "$host" 9229
-    hermes gateway &
-    track "$!" gateway
-    check_children
     printf '{"status":"ready","ts":%s,"capabilities":"/tmp/nestor-capabilities.json"}\n' "$(date +%s)" > "$ready"
 fi
 echo "Nestor ($mode) supervising services. Ctrl+C to stop."
