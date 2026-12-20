@@ -1,3 +1,4 @@
+include docker-helpers.mk
 export VEGITO_DOCKER_PUBLIC_IMAGES_VERSION ?= v0.0.60
 
 # Google Cloud Registry (GCR) configuration
