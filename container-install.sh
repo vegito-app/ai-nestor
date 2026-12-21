@@ -134,6 +134,7 @@ export NESTOR_HOME=${nestor_home}
 export NESTOR_CACHE=${container_data}
 export NESTOR_LOGS=${NESTOR_LOGS_PATH}
 export HERMES_WEBUI_WORKTREE=${hermes_webui_worktree}
+export HERMES_HOME="$(realpath "$HOME/.hermes")"
 
 # Developer-friendly aliases
 alias py='python3'

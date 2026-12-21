@@ -129,15 +129,38 @@ track "$!" Hermes-WebUI
 await_service Hermes-WebUI "${HERMES_WEBUI_STARTUP_TIMEOUT:-300}" http_probe "$web_host" "$web_port"
 proxy webui-proxy "$web_host" "$web_port" "$web_header" "$web_proxy"
 await_service webui-proxy 20 http_probe "$host" "$web_proxy"
-
 if [[ "$mode" == full ]]; then
-    dashboard_port=${HERMES_DASHBOARD_PORT:-9119}
-    hermes dashboard --host 127.0.0.1 --port "$dashboard_port" --no-open --insecure &
-    track "$!" dashboard
-    await_service dashboard 120 tcp 127.0.0.1 "$dashboard_port"
-    proxy dashboard-proxy 127.0.0.1 "$dashboard_port" hermes-dashboard.vegito.lab 9229
-    await_service dashboard-proxy 20 tcp "$host" 9229
-    printf '{"status":"ready","ts":%s,"capabilities":"/tmp/nestor-capabilities.json"}\n' "$(date +%s)" > "$ready"
+    webapp_port=${HERMES_WEBAPP_PORT:-${HERMES_DASHBOARD_PORT:-9119}}
+    webapp_host=127.0.0.1
+
+    echo "Preparing Hermes Gateway Webapp"
+
+    hermes config set webapp.enabled true
+    hermes config set webapp.host "$webapp_host"
+    hermes config set webapp.port "$webapp_port"
+
+    # Build the renderer without starting another gateway.
+    hermes webapp --build-only
+
+    # The gateway is the long-running supervised process.
+    hermes gateway run &
+    track "$!" gateway
+
+    await_service Hermes-Webapp \
+        "${HERMES_WEBAPP_STARTUP_TIMEOUT:-120}" \
+        tcp "$webapp_host" "$webapp_port"
+
+    # Preserve the existing network contract.
+    proxy webapp-proxy \
+        "$webapp_host" \
+        "$webapp_port" \
+        hermes-dashboard.vegito.lab \
+        9229
+
+    await_service webapp-proxy 20 tcp "$host" 9229
+
+    printf '{"status":"ready","ts":%s,"capabilities":"/tmp/nestor-capabilities.json"}\n' \
+        "$(date +%s)" > "$ready"
 fi
 echo "Nestor ($mode) supervising services. Ctrl+C to stop."
 rc=0
