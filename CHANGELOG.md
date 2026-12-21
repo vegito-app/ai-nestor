@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.7](https://github.com/vegito-app/ai-nestor/compare/v0.0.6...v0.0.7) (2026-12-21)
+
+
+### Features
+
+* **container-agent:** ajouter la configuration du webapp et mettre à jour le proxy ([50963db](https://github.com/vegito-app/ai-nestor/commit/50963db0b9df729e3794b7224e44a6b550b940a6))
+
+
+### Bug Fixes
+
+* **docker-compose:** supprimer l'image obsolète du service nestor ([7a4bc0c](https://github.com/vegito-app/ai-nestor/commit/7a4bc0ce1807d6c9e596dd01ff9991182ccfdb1b))
+
 ### [0.0.6](https://github.com/vegito-app/ai-nestor/compare/v0.0.5...v0.0.6) (2026-12-20)
 
 
