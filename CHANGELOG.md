@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.8](https://github.com/vegito-app/ai-nestor/compare/v0.0.7...v0.0.8) (2026-12-23)
+
+
+### Features
+
+* integrate optional SSH bridge into Nestor rootless runtime ([17bb900](https://github.com/vegito-app/ai-nestor/commit/17bb900570e9aa4da65d1d5fd8d739035ecc3544))
+* isolate NVIDIA GPU configuration and provision opt-in DinD CDI on host ([7f290fe](https://github.com/vegito-app/ai-nestor/commit/7f290fefae627eecfb687efb60aa8d4c8259e737))
+
+
+### Bug Fixes
+
+* **ssh-bridge:** include host override in actual launcher ([7103184](https://github.com/vegito-app/ai-nestor/commit/710318416034f149bfbd41c304b8e4731ecb8e12))
+* **ssh-bridge:** isolate agent authorization in Nestor instance data ([8612bfb](https://github.com/vegito-app/ai-nestor/commit/8612bfb07dd14ad540b762f95666a1dcfaa5fccd))
+* **ssh-bridge:** reuse existing workspace and native authorized_keys ([91ff515](https://github.com/vegito-app/ai-nestor/commit/91ff515444be7b026542793db5cfef774bcf3b11))
+* **startup:** fail fast on Compose errors and require live Hermes Webapp ([58f30b5](https://github.com/vegito-app/ai-nestor/commit/58f30b5d6da2ea19f0d1e949a74ab2de504404ea))
+* update Docker image version and improve command execution in Compose files ([72fd5b6](https://github.com/vegito-app/ai-nestor/commit/72fd5b646fa2fac6fe450a5d6464f45a79804c2f))
+
 ### [0.0.7](https://github.com/vegito-app/ai-nestor/compare/v0.0.6...v0.0.7) (2026-12-21)
 
 
