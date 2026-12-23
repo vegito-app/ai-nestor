@@ -741,14 +741,27 @@ specified by `NESTOR_SSH_BRIDGE_REF`. Set `NESTOR_SSH_BRIDGE_WORKTREE` to an
 absolute path inside Nestor to use an independent checkout, and
 `NESTOR_SSH_BRIDGE_REPO` to an authenticated Git URL if necessary.
 
-Before deploying, append the agent's **public** key to the native
-`authorized_keys` file at the root of that checkout, preserving its existing
-entries. The rootless startup copies that file into its own SSH
-configuration for namespace root. Keep the private key on the agent's
-machine. The key file is ignored by the bridge repository and must stay
-outside Git. If the same checkout also serves a native Docker SSH bridge,
-that bridge may authorize the new key when it next installs the file.
-Use an independent checkout if the agent must only access the inner daemon.
+Before deploying, provision the agent's **public** key in the instance-local
+`.containers/nestor/ssh-bridge/authorized_keys` file in the Nestor workspace
+on the lab host. This file is separate from
+the generic bridge checkout; the latter's `authorized_keys` is never read,
+copied or modified. Installation creates an empty file if absent and
+preserves existing entries. An empty or missing file prevents SSH startup.
+Keep private keys on the client machine. Do not commit the instance file.
+
+For example, from the AI Nestor workspace as its owner:
+
+```sh
+umask 077
+mkdir -p .containers/nestor/ssh-bridge
+touch .containers/nestor/ssh-bridge/authorized_keys
+# Append the intended public key (one line), not the private key.
+```
+
+If using a custom `CONTAINER_DATA`, provision the key file under the
+corresponding `ssh-bridge/` directory instead. Restart the optional bridge
+after changing its authorization file; the startup copies it into
+namespace root's SSH configuration.
 
 Deploy on pc-vanves, using the existing Make targets:
 
@@ -759,7 +772,9 @@ make NESTOR_SSH_BRIDGE=true nestor-container-config-show
 make NESTOR_SSH_BRIDGE=true server-rebuild
 ```
 
-The startup and installation scripts are baked into the Nestor image; build\nor pull the updated image before the first deployment. Use the same options\non subsequent deployments. Set
+The startup and installation scripts are baked into the Nestor image; build
+or pull the updated image before the first deployment. Use the same options
+on subsequent deployments. Set
 `NESTOR_SSH_BRIDGE_BIND` to the intended private IP, and optionally
 `NESTOR_SSH_BRIDGE_HOST_PORT` (default 22022). An externally reachable
 binding should be restricted to the intended network. With host loopback,

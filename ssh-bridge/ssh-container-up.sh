@@ -5,6 +5,14 @@ scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 checkout="${NESTOR_SSH_BRIDGE_WORKTREE:-/workspaces/docker-ssh-bridge}"
 fail() { echo "SSH Bridge: $*" >&2; exit 1; }
 
+# Only instance-specific keys; never use the generic checkout's authorized_keys.
+keys_dir="${NESTOR_CACHE:-${NESTOR_DIR:-$PWD}/.containers/nestor}/ssh-bridge"
+export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$keys_dir/authorized_keys"
+validate_key_path() {
+    [[ ! -L "$keys_dir" && ! -L "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS" ]] ||
+        fail "Refusing symbolic links for bridge authorization"
+}
+
 # Install needs Git only, before dockerd is ready.
 if [[ "${1:-}" == install ]]; then
     repo=${NESTOR_SSH_BRIDGE_REPO:-https://github.com/vegito-app/docker-over-ssh-bridge.git}
@@ -19,6 +27,13 @@ if [[ "${1:-}" == install ]]; then
         # Reuse the operator checkout without fetching, checking out or resetting it.
         echo "SSH Bridge: using existing checkout $(git -C "$checkout" rev-parse HEAD)"
     fi
+    validate_key_path
+    umask 077
+    mkdir -p "$keys_dir"
+    if [[ ! -e "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS" ]]; then
+        (set -o noclobber; : > "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS")
+    fi
+    [[ -f "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS" ]] || fail "Expected a regular authorized_keys file"
     exit 0
 fi
 
@@ -33,7 +48,7 @@ export DOCKER_HOST="$endpoint"
 docker info --format '{{json .SecurityOptions}}' | grep -q 'name=rootless' || fail "Expected rootless daemon"
 
 export NESTOR_SSH_BRIDGE_SCRIPTS="$scripts"
-export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$checkout/authorized_keys"
+validate_key_path
 export NESTOR_SSH_BRIDGE_IMAGE="${NESTOR_SSH_BRIDGE_IMAGE:-dbndev/ssh-bridge}"
 export VEGITO_DNS_SERVER="${VEGITO_DNS_SERVER:-}"
 compose() {
@@ -45,7 +60,7 @@ case "${1:-up}" in
         docker run --rm --network none --entrypoint /bin/true "$NESTOR_SSH_BRIDGE_IMAGE" ||
             fail "OCI/image preflight failed before SSH (inspect the outer Nestor and kernel logs)"
         [[ "${1:-up}" == up ]] || exit 0
-        test -f "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS" && ssh-keygen -lf "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS" >/dev/null ||
+        test -s "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS" && ssh-keygen -lf "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS" >/dev/null ||
             fail "Provision the public key in $NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
         compose up -d --wait --wait-timeout 75 server
         expected=$(docker info --format '{{.ID}}')
