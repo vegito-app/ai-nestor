@@ -63,9 +63,16 @@ services:
     # - Extra host to the container to resolve the internal DNS unavailable
     extra_hosts:
       - "chat.vegito.app=10.5.5.7"
-    # command: |
-    #   bash -c '
-    #   set -euxo pipefail
+    command: |
+      bash -c '
+      set -euo pipefail
+      
+      cat <<EOF > ~/.bashrc.d/90-nestor.sh
+      # Environment variables
+      export OLLAMA_HOST="http://127.0.0.1:11434
+      EOF
+      exec nestor-agent-start.sh
+      '
     #   echo "🧼 Cleaning stale Desktop-X runtime state..."
 
     #   rm -f /tmp/.xdisplay-ready
@@ -87,4 +94,4 @@ services:
 
     #   # echo "🧼 Cleaning stale Docker runtime state... Done
     #   nestor-agent-start.sh
-    #   '
+    # '
