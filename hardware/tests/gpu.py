@@ -26,7 +26,7 @@ printf 'docker %s\n' "$*" >> "$MOCK_CALLS"
 case "$*" in
   'info --format '*) echo '[]';;
   *'config'*) exit 0;;
-  *'up -d nestor'*) exit 0;;
+  *'up -d --force-recreate nestor'*) exit 0;;
   *'logs '*) exit 0;;
   *'ps '*) echo fixture;;
   *'exec '*) exit 0;;
@@ -93,6 +93,8 @@ exit "${MOCK_SUDO_STATUS:-0}"
         result, calls = self.run_launcher(NESTOR_GPU_MODE='cdi-dind', MOCK_SUDO_STATUS='1')
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn('up -d', calls)
+        self.assertIn('sudo /usr/bin/nvidia-ctk cdi generate', result.stderr)
+        self.assertIn('--output=/var/run/cdi/vegito-gpu-dind.yaml', result.stderr)
 
     def test_remote_daemon_refused_before_provisioning(self):
         result, calls = self.run_launcher(NESTOR_GPU_MODE='cdi-dind', DOCKER_HOST='tcp://remote:2375')
@@ -106,7 +108,44 @@ exit "${MOCK_SUDO_STATUS:-0}"
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn('ctk ', calls)
         self.assertNotIn('sudo ', calls)
-        self.assertIn('up -d nestor', calls)
+        self.assertIn('up -d --force-recreate nestor', calls)
+
+    def test_default_is_gpu_neutral(self):
+        result, calls = self.run_launcher(NESTOR_GPU_MODE='')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('docker-compose-nvidia.yml', calls)
+        self.assertNotIn('docker-compose-cdi.yml', calls)
+        self.assertNotIn('ctk ', calls)
+        self.assertNotIn('sudo ', calls)
+
+    def test_make_preflight_preserves_previous_container(self):
+        # The launcher must run before any destructive Make prerequisite.
+        text = (ROOT / 'nestor.mk').read_text()
+        target = next(x for x in text.splitlines() if x.startswith('nestor-container-up:'))
+        self.assertNotIn('nestor-container-rm', target)
+        make = (ROOT / 'Makefile').read_text()
+        for name in ('server-restart:', 'server-rebuild:'):
+            block = make.split(name, 1)[1].split('.PHONY', 1)[0]
+            self.assertNotIn('nestor-container-rm', block)
+
+    def test_make_overrides_not_duplicated(self):
+        fixture = self.bin / 'Makefile'
+        fixture.write_text(f'include {ROOT}/compose.mk\nprint:\n\t@printf "%s\\n" "$(NESTOR_DOCKER_COMPOSE)"\n')
+        bridge = f'{ROOT}/ssh-bridge/docker-compose.host.yml'
+        gpu = f'{ROOT}/docker-compose-cdi.yml'
+        env = dict(self.env, NESTOR_GPU_MODE='cdi-dind', NESTOR_SSH_BRIDGE='true',
+                   NESTOR_DOCKER_COMPOSE=f'docker compose -f {bridge} -f {gpu}')
+        result = subprocess.run(['make', '-s', '-f', str(fixture), 'print'], cwd=ROOT,
+                                env=env, capture_output=True, text=True, timeout=8)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.count('ssh-bridge/docker-compose.host.yml'), 1)
+        self.assertEqual(result.stdout.count('docker-compose-cdi.yml'), 1)
+
+    def test_vscode_automatic_config_is_quiet(self):
+        text = (ROOT / '.devcontainer/devcontainer.mk').read_text()
+        self.assertNotIn('nestor-container-config-show', text)
+        self.assertIn('nestor-container-config-check', text)
+        self.assertIn('--config --quiet', (ROOT / 'compose.mk').read_text())
 
     def test_invalid_mode_never_starts(self):
         result, calls = self.run_launcher(NESTOR_GPU_MODE='invalid')

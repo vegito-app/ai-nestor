@@ -70,7 +70,7 @@ printf '%s' "$MOCK_BODY"
 
     def test_healthy_succeeds(self):
         self.assertEqual(self.launch().returncode, 0)
-        self.assertIn("up -d nestor", self.calls.read_text())
+        self.assertIn("up -d --force-recreate nestor", self.calls.read_text())
         self.assertIn("nestor-container-healthcheck.sh", self.calls.read_text())
 
     def test_status_checks_hermes_auth_gate(self):
