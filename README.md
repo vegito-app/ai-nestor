@@ -752,10 +752,10 @@ Deploy on pc-vanves, using the existing Make targets:
 # Set the host bind address to a private VPN/interface IP if the client must
 # connect directly. Default is host loopback only.
 make NESTOR_SSH_BRIDGE=true nestor-container-config-show
-make NESTOR_SSH_BRIDGE=true server-restart
+make NESTOR_SSH_BRIDGE=true server-rebuild
 ```
 
-Use the same options on subsequent deployments. Set
+The startup and installation scripts are baked into the Nestor image; build\nor pull the updated image before the first deployment. Use the same options\non subsequent deployments. Set
 `NESTOR_SSH_BRIDGE_BIND` to the intended private IP, and optionally
 `NESTOR_SSH_BRIDGE_HOST_PORT` (default 22022). An externally reachable
 binding should be restricted to the intended network. With host loopback,
