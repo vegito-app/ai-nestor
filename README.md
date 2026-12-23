@@ -752,6 +752,29 @@ external `webapp.public_url`. For example, as the Nestor user, run
 `hermes webapp password` or configure your intended OAuth/token provider.
 The launcher never removes the URL or disables the authentication gate.
 
+For a **private lab/VPN only** using the bundled password provider, provision
+the password once in the persistent Hermes default profile:
+
+```sh
+hermes -p default webapp password
+```
+
+Set `NESTOR_HERMES_WEBAPP_AUTH_PROVIDER=basic` in the Compose environment
+(on the host or in the deployment .env). Before the gateway starts, Nestor
+then idempotently enables the bundled basic auth plugin with
+`hermes -p default plugins enable basic`. It never generates, prompts for,
+rotates or copies the password into Docker environment variables.
+The existing readiness probe still requires a provider when the external
+Webapp URL requires authentication. The default `configured` leaves
+operator-managed OAuth/OIDC, token and plugin configuration unchanged.
+Do not expose password-only Hermes Webapp directly to the public internet.
+
+Offline provider selection tests:
+
+```sh
+python3 hermes/tests/webapp-auth.py
+```
+
 Run the offline startup regression tests with:
 
 ```sh

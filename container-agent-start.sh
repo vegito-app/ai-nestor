@@ -158,6 +158,9 @@ if [[ "$mode" == full ]]; then
     hermes config set webapp.host "$webapp_host"
     hermes config set webapp.port "$webapp_port"
 
+    # Apply the explicitly selected auth plugin before the gateway starts.
+    /usr/local/bin/nestor-webapp-auth.sh
+
     # Build the renderer without starting another gateway.
     hermes webapp --build-only
 

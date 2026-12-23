@@ -55,6 +55,9 @@ RUN chmod +x /usr/local/bin/nestor-container-install.sh
 COPY --chown=${uid}:${gid} container-capabilities-detect.sh /usr/local/bin/nestor-container-capabilities-detect.sh
 RUN chmod +x /usr/local/bin/nestor-container-capabilities-detect.sh
 
+COPY --chown=${uid}:${gid} container-webapp-auth.sh /usr/local/bin/nestor-webapp-auth.sh
+RUN chmod +x /usr/local/bin/nestor-webapp-auth.sh
+
 COPY --chown=${uid}:${gid} container-healthcheck.sh /usr/local/bin/nestor-container-healthcheck.sh
 RUN chmod +x /usr/local/bin/nestor-container-healthcheck.sh
 
