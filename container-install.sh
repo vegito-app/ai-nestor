@@ -128,6 +128,11 @@ mkdir -p ~/.bashrc.d
 
 nestor_home=${NESTOR_DIR:-${PWD}}
 
+if [[ "${NESTOR_SSH_BRIDGE:-false}" == true ]]; then
+    NESTOR_CACHE="$container_data" bash "$nestor_home/ssh-bridge/ssh-container-up.sh" install ||
+        echo "SSH Bridge dependency installation failed; continuing without it" >&2
+fi
+
 cat <<EOF > ~/.bashrc.d/90-nestor.sh
 # Environment variables
 export NESTOR_HOME=${nestor_home}

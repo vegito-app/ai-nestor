@@ -22,6 +22,8 @@ agent_dir=${HERMES_WEBUI_AGENT_DIR:-$HOME/hermes}
 python=${HERMES_WEBUI_PYTHON:-$agent_dir/.venv/bin/python}
 pids=()
 declare -A names=()
+ssh_bridge_started=false
+ssh_bridge_script="${NESTOR_HOME:-$PWD}/ssh-bridge/ssh-container-up.sh"
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
 track() {
@@ -35,6 +37,7 @@ cleanup() {
     trap '' INT TERM
     set +e
     if [[ "$mode" == full ]]; then rm -f "$ready"; fi
+    if [[ "$ssh_bridge_started" == true ]]; then bash "$ssh_bridge_script" down; fi
     for pid in "${pids[@]}"; do kill -TERM "$pid" 2>/dev/null; done
     for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null; done
     exit "$rc"
@@ -98,6 +101,15 @@ if [[ "$mode" == full ]]; then
     debian-dind-start.sh &
     track "$!" dockerd
     await_service dockerd 150 test -f /tmp/.dockerd-ready
+
+    if [[ "${NESTOR_SSH_BRIDGE:-false}" == true ]]; then
+        if bash "$ssh_bridge_script" up; then
+            ssh_bridge_started=true
+        else
+            echo "SSH Bridge did not start; continuing Nestor without SSH access" >&2
+            bash "$ssh_bridge_script" down || true
+        fi
+    fi
 
     # Optional legacy socket bridge, local to this container.
     if [[ "${NESTOR_DOCKER_BRIDGE:-false}" == true ]]; then

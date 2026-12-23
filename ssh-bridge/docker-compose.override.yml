@@ -1,0 +1,44 @@
+services:
+  server:
+    image: ${NESTOR_SSH_BRIDGE_IMAGE:-dbndev/ssh-bridge}
+    container_name: !reset null
+    user: "0:0"
+    init: true
+    restart: "on-failure:3"
+    working_dir: /workspaces
+    entrypoint: ["/bin/bash", "${NESTOR_SSH_BRIDGE_SCRIPTS:?}/ssh-container-start.sh"]
+    command: []
+    ports: !override
+      - "0.0.0.0:${NESTOR_SSH_BRIDGE_PORT:-22022}:22"
+    devices: !reset []
+    dns: !reset []
+    environment: !override
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes: !override
+      - type: bind
+        source: ${NESTOR_SSH_BRIDGE_SOCKET:?}
+        target: /var/run/docker.sock
+        bind: {create_host_path: false}
+      - type: bind
+        source: /workspaces
+        target: /workspaces
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${NESTOR_SSH_BRIDGE_SCRIPTS:?}
+        target: ${NESTOR_SSH_BRIDGE_SCRIPTS:?}
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS:?}
+        target: /run/agent-keys
+        read_only: true
+        bind: {create_host_path: false}
+      - hostkeys:/var/lib/bridge-keys
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 22 && docker info >/dev/null"]
+      interval: 15s
+      timeout: 8s
+      start_period: 10s
+      retries: 3
+volumes: !override
+  hostkeys:

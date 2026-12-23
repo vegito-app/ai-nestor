@@ -731,3 +731,74 @@ Public source availability does not imply permission to redistribute, modify or 
 Software Engineer — Backend Systems, Cloud Infrastructure, Developer Platforms and Autonomous AI Engineering.
 
 GitHub: [davidberichon](https://github.com/davidberichon)
+## Optional SSH bridge inside Nestor
+
+The generic image and Compose service come from
+`vegito-app/docker-over-ssh-bridge`. The bridge checkout is pinned by
+`NESTOR_SSH_BRIDGE_REF` and cloned to
+`.containers/nestor/ssh-bridge/docker-ssh-bridge` during installation. Set
+`NESTOR_SSH_BRIDGE_REPO` to an authenticated Git URL if necessary. To upgrade,
+review the independent checkout and update it and the configured commit
+together. The installer never resets existing edits.
+
+Before deploying, put the agent's **public** key in
+`.containers/nestor/ssh-bridge/authorized_keys` in the Nestor workspace on
+the lab host. This file may contain several authorized public keys. Keep the
+private key on the agent's machine.
+
+Deploy on pc-vanves, using the existing Make targets:
+
+```sh
+# Set the host bind address to a private VPN/interface IP if the client must
+# connect directly. Default is host loopback only.
+make NESTOR_SSH_BRIDGE=true nestor-container-config-show
+make NESTOR_SSH_BRIDGE=true server-restart
+```
+
+Use the same options on subsequent deployments. Set
+`NESTOR_SSH_BRIDGE_BIND` to the intended private IP, and optionally
+`NESTOR_SSH_BRIDGE_HOST_PORT` (default 22022). An externally reachable
+binding should be restricted to the intended network. With host loopback,
+use an existing authorized SSH forward to pc-vanves. The service inside
+Nestor listens on its container interface to support the outer port mapping.
+No Docker TCP port is published by the bridge.
+
+From Nestor, verify:
+
+```sh
+bash "$NESTOR_HOME/ssh-bridge/ssh-container-up.sh" check
+bash "$NESTOR_HOME/ssh-bridge/ssh-container-up.sh" logs
+```
+
+The preflight starts a disposable container with no mounts or devices. If
+runc cannot mount /proc, investigate the outer container and kernel first.
+The optional bridge logs a failure and Nestor continues without SSH.
+No attempt is made to modify outer security settings automatically.
+
+Compare the Ed25519 host fingerprint printed on successful startup before
+accepting the SSH host key. Authenticate as `root` in the nested namespace:
+
+```sh
+ssh -i ~/.ssh/ai-nestor-bridge -p 22022 root@NESTOR_PRIVATE_ADDRESS
+docker info --format '{{.ID}}'
+```
+
+Compare the daemon ID with Nestor's rootless daemon. Root in the nested
+namespace maps to Nestor's unprivileged user. The agent can nevertheless
+control the entire inner daemon and access workspaces writable by Nestor.
+Treat this as a trusted agent environment. A private workspace and daemon
+state outside shared paths are needed for stronger isolation. The separate
+host-key volume survives bridge recreation.
+
+The wrapper mounts Nestor's existing scripts and overrides the native
+bridge entrypoint, environment, mounts, ports and devices. It never uses
+the outer Docker socket or starts the generic unauthenticated Docker TCP
+proxy. If the rootless daemon restarts, recreate the bridge to refresh the
+socket bind mount.
+
+Offline check (Compose supporting !override and !reset):
+```sh
+bash ssh-bridge/tests/config.sh /path/to/docker-over-ssh-bridge
+```
+Decode and verify the rendered config before deploying. Real runc, SSH and
+socket access require the Linux host and must be tested separately.
