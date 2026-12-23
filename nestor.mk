@@ -15,11 +15,12 @@ nestor-container-up: nestor-container-rm nestor-ai-network-ensure
 	@echo Run "'make $(@:%-up=%-logs)'" to retrieve more logs
 .PHONY: nestor-container-up
 
-NESTOR_NETWORK ?= ai-nestor
-
+# Resolve .env and exported variables with the same interpolation as Compose.
 nestor-ai-network-ensure:
-	@docker network inspect $(NESTOR_NETWORK) > /dev/null 2>&1 || docker network create $(NESTOR_NETWORK)
-	@echo "✅ Ensured Nestor AI network exists."
+	@network=$$(docker compose -f "$(NESTOR_DIR)/docker-compose.yml" config --format json | \
+		jq -er '.networks["ai-nestor"].name | select(length > 0)') || exit 1; \
+	(docker network inspect "$$network" >/dev/null 2>&1 || docker network create "$$network") || exit 1; \
+	printf '✅ Ensured Nestor AI network %s exists.\n' "$$network"
 .PHONY: nestor-ai-network-ensure
 
 VEGITO_DOCKER_BUILDX_BAKE ?= docker buildx bake --progress=plain \

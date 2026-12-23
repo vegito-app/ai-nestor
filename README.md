@@ -400,6 +400,20 @@ Examples include:
 
 ### Deployment networks
 
+Use `NESTOR_NETWORK_NAME=avalanche make nestor-ai-network-ensure` to prepare
+a dedicated external network. Keep the same setting in the shell or project
+`.env` when launching the stack. The Make target uses Docker Compose and
+`jq` to read the resolved network name. The default is `ai-nestor`.
+The legacy variable `NESTOR_NETWORK` still works when the new one is unset
+or empty. Raw Compose requires the external network to exist already.
+
+Use distinct Compose project names, host ports and persistent storage for
+concurrent stacks. Keep the aliases `ai-nestor`, `ollama` and `hermes` on
+their respective project networks. This setting does not change host port
+bindings or the inner Docker daemon's networks.
+
+Run `bash tests/network.sh` to check the network selection without a daemon.
+
 Docker Compose networks provide communication between explicitly connected services.
 
 Typical integrations include:

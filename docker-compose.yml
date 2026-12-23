@@ -1,8 +1,8 @@
 networks:
-  # Global AI-network
+  # The physical network can differ per stack; service aliases stay stable.
   ai-nestor:
     external: true
-    name: ai-nestor
+    name: ${NESTOR_NETWORK_NAME:-${NESTOR_NETWORK:-ai-nestor}}
 services:
   nestor:
     restart: unless-stopped
