@@ -2,6 +2,8 @@ NESTOR_DOCKER_COMPOSE ?= docker compose \
     -f $(CURDIR)/docker-compose.yml \
     -f $(CURDIR)/docker-compose-dev.yml
 
+export NESTOR_SSH_BRIDGE ?= false
+
 ifeq ($(NESTOR_SSH_BRIDGE),true)
 NESTOR_DOCKER_COMPOSE += -f $(CURDIR)/ssh-bridge/docker-compose.host.yml
 endif
@@ -10,7 +12,7 @@ NESTOR_DOCKER_COMPOSE_SERVICES ?= nestor
 
 nestor-container-config-show:
 	@echo "📦 Showing container configuration..."
-	@$(NESTOR_DOCKER_COMPOSE) config
+	@bash $(CURDIR)/docker-compose-up.sh --config
 .PHONY: nestor-container-config-show
 
 NESTOR_CONTAINER_EXEC ?= $(NESTOR_DOCKER_COMPOSE) exec nestor

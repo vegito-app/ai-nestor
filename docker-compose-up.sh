@@ -2,6 +2,17 @@
 
 set -euo pipefail
 
+# Use the same Compose files for launch and config preview.
+# Keep the existing base-only launch: dev overrides may publish extra ports.
+docker_compose=${NESTOR_DOCKER_COMPOSE:-docker compose -f ${NESTOR_DIR}/docker-compose.yml}
+if [[ "${NESTOR_SSH_BRIDGE:-false}" == true && "$docker_compose" != *"ssh-bridge/docker-compose.host.yml"* ]]; then
+    docker_compose+=" -f ${NESTOR_DIR}/ssh-bridge/docker-compose.host.yml"
+fi
+if [[ "${1:-}" == --config ]]; then
+    shift
+    exec ${docker_compose} config "$@"
+fi
+
 CONTAINER_NAME="nestor"
 
 PORTS_TO_WAIT_FOR=${NESTOR_PORTS_TO_WAIT_FOR:-"2375 5901 8787"}
@@ -23,7 +34,7 @@ kill_jobs() {
 }
 trap kill_jobs EXIT
 
-docker_compose=${NESTOR_DOCKER_COMPOSE:-docker compose -f ${NESTOR_DIR}/docker-compose.yml}
+
 
 echo "📱 Launching nestor compose in background..."
 
@@ -68,3 +79,4 @@ while :; do
 done
 
 exit $exit_code
+

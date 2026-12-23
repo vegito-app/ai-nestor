@@ -109,6 +109,8 @@ if [[ "$mode" == full ]]; then
             echo "SSH Bridge did not start; continuing Nestor without SSH access" >&2
             bash "$ssh_bridge_script" down || true
         fi
+    else
+        echo "SSH Bridge disabled (NESTOR_SSH_BRIDGE is not true)"
     fi
 
     # Optional legacy socket bridge, local to this container.
