@@ -16,6 +16,29 @@ export NESTOR_SSH_BRIDGE_SCRIPTS="$root/ssh-bridge"
 # Install in an isolated fixture: shared checkout keys must remain untouched.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# Verify the actual launcher, not merely the Make preview.
+mkdir -p "$tmp/launch-bin"
+cat > "$tmp/launch-bin/docker" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$@"
+EOF
+chmod +x "$tmp/launch-bin/docker"
+launch_config() {
+    env -u NESTOR_DOCKER_COMPOSE NESTOR_DIR="$root" NESTOR_SSH_BRIDGE="$1" \
+        PATH="$tmp/launch-bin:$PATH" bash "$root/docker-compose-up.sh" --config
+}
+disabled=$(launch_config false)
+enabled=$(launch_config true)
+grep -Fx "$root/docker-compose.yml" <<<"$disabled"
+if grep -Fq 'ssh-bridge/docker-compose.host.yml' <<<"$disabled"; then
+    echo "Disabled bridge included in actual startup" >&2
+    exit 1
+fi
+grep -Fx "$root/ssh-bridge/docker-compose.host.yml" <<<"$enabled"
+if grep -Fq 'docker-compose-dev.yml' <<<"$enabled"; then
+    echo "Unexpected exposure of dev-only ports in startup" >&2
+    exit 1
+fi
 mkdir -p "$tmp/checkout/.git"
 printf 'native bridge fixture\n' > "$tmp/checkout/authorized_keys"
 mkdir -p "$tmp/bin"
@@ -62,3 +85,4 @@ assert s["entrypoint"][1].endswith("/ssh-container-start.sh")
 assert not s.get("command")
 assert set(model["volumes"])=={"hostkeys"}
 '
+
