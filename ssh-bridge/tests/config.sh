@@ -13,12 +13,40 @@ if DOCKER_HOST=unix:///var/run/docker.sock bash "$root/ssh-bridge/ssh-container-
 fi
 export NESTOR_SSH_BRIDGE_SOCKET=/run/user/1000/docker.sock
 export NESTOR_SSH_BRIDGE_SCRIPTS="$root/ssh-bridge"
-export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$checkout/authorized_keys"
+# Install in an isolated fixture: shared checkout keys must remain untouched.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/checkout/.git"
+printf 'native bridge fixture\n' > "$tmp/checkout/authorized_keys"
+mkdir -p "$tmp/bin"
+cat > "$tmp/bin/git" <<'EOF'
+#!/bin/sh
+echo fixture-commit
+EOF
+chmod +x "$tmp/bin/git"
+export NESTOR_CACHE="$tmp/nestor"
+export NESTOR_SSH_BRIDGE_WORKTREE="$tmp/checkout"
+PATH="$tmp/bin:$PATH" bash "$root/ssh-bridge/ssh-container-up.sh" install
+export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$NESTOR_CACHE/ssh-bridge/authorized_keys"
+test -f "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
+test ! -s "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
+printf 'nestor-only fixture\n' > "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
+PATH="$tmp/bin:$PATH" bash "$root/ssh-bridge/ssh-container-up.sh" install
+test "$(cat "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS")" = 'nestor-only fixture'
+test "$(cat "$tmp/checkout/authorized_keys")" = 'native bridge fixture'
+rm "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
+ln -s "$tmp/checkout/authorized_keys" "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
+if PATH="$tmp/bin:$PATH" bash "$root/ssh-bridge/ssh-container-up.sh" install; then
+    echo "Unexpected acceptance of a symlink to the native keys" >&2
+    exit 1
+fi
+rm "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
+printf 'nestor-only fixture\n' > "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
 export VEGITO_DNS_SERVER=
 docker compose --env-file /dev/null -f "$checkout/docker-compose.yml" \
     -f "$root/ssh-bridge/docker-compose.override.yml" config --format json |
 python3 -c '
-import json,sys
+import json,os,sys
 model=json.load(sys.stdin); s=model["services"]["server"]
 port,=s["ports"]
 assert port["target"]==22 and port["published"]=="22022"
@@ -28,7 +56,7 @@ m={x["target"]:x for x in s["volumes"]}
 assert m["/var/run/docker.sock"]["source"]=="/run/user/1000/docker.sock"
 assert m["/workspaces"]["source"]=="/workspaces"
 assert m["/run/agent-keys"]["read_only"]
-assert m["/run/agent-keys"]["source"].endswith("/authorized_keys")
+assert m["/run/agent-keys"]["source"]==os.environ["NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"]
 assert not m["/var/run/docker.sock"]["bind"]["create_host_path"]
 assert s["entrypoint"][1].endswith("/ssh-container-start.sh")
 assert not s.get("command")
