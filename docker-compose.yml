@@ -11,6 +11,7 @@ services:
       AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
       DOCKER_HOST: unix:///run/user/1000/docker.sock
       HERMES_DASHBOARD_PORT: 9119
+      NESTOR_HERMES_WEBAPP_AUTH_PROVIDER: ${NESTOR_HERMES_WEBAPP_AUTH_PROVIDER:-configured}
       HERMES_DESKTOP: true
       HERMES_WEBUI_HOST: ai-nestor
       HERMES_WEBUI_PORT: 8787
