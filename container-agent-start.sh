@@ -23,6 +23,8 @@ python=${HERMES_WEBUI_PYTHON:-$agent_dir/.venv/bin/python}
 pids=()
 declare -A names=()
 ssh_bridge_started=false
+ssh_bridge_status=disabled
+healthcheck=/usr/local/bin/nestor-container-healthcheck.sh
 ssh_bridge_script="${NESTOR_HOME:-$PWD}/ssh-bridge/ssh-container-up.sh"
 
 fail() { echo "ERROR: $*" >&2; exit 1; }
@@ -40,6 +42,7 @@ cleanup() {
     if [[ "$ssh_bridge_started" == true ]]; then bash "$ssh_bridge_script" down; fi
     for pid in "${pids[@]}"; do kill -TERM "$pid" 2>/dev/null; done
     for pid in "${pids[@]}"; do wait "$pid" 2>/dev/null; done
+    if [[ "$mode" == full ]]; then rm -f "$ready"; fi
     exit "$rc"
 }
 check_children() {
@@ -105,7 +108,9 @@ if [[ "$mode" == full ]]; then
     if [[ "${NESTOR_SSH_BRIDGE:-false}" == true ]]; then
         if bash "$ssh_bridge_script" up; then
             ssh_bridge_started=true
+            ssh_bridge_status=ready
         else
+            ssh_bridge_status=failed
             echo "SSH Bridge did not start; continuing Nestor without SSH access" >&2
             bash "$ssh_bridge_script" down || true
         fi
@@ -162,19 +167,39 @@ if [[ "$mode" == full ]]; then
 
     await_service Hermes-Webapp \
         "${HERMES_WEBAPP_STARTUP_TIMEOUT:-120}" \
-        tcp "$webapp_host" "$webapp_port"
+        "$healthcheck" --webapp "$webapp_host" "$webapp_port"
 
     # Preserve the existing network contract.
     proxy webapp-proxy \
         "$webapp_host" \
         "$webapp_port" \
-        hermes-dashboard.vegito.lab \
+        "${NESTOR_WEBAPP_PROXY_HOST:-hermes-dashboard.vegito.lab}" \
         9229
 
-    await_service webapp-proxy 20 tcp "$host" 9229
+    await_service webapp-proxy 20 "$healthcheck" --webapp-all
 
-    printf '{"status":"ready","ts":%s,"capabilities":"/tmp/nestor-capabilities.json"}\n' \
-        "$(date +%s)" > "$ready"
+    mark_ready() {
+        printf '{"status":"ready","ts":%s,"capabilities":"/tmp/nestor-capabilities.json","ssh_bridge":"%s"}\n' \
+            "$(date +%s)" "$ssh_bridge_status" > "$ready"
+    }
+    # Revoke the startup marker if the live Webapp or proxy goes away,
+    # even if the gateway process itself continues running.
+    watch_webapp() {
+        while sleep 5; do
+            if "$healthcheck" --webapp-all; then
+                if [[ ! -f "$ready" ]]; then
+                    mark_ready
+                    echo "Hermes Webapp readiness restored"
+                fi
+            elif [[ -f "$ready" ]]; then
+                rm -f "$ready"
+                echo "Hermes Webapp unavailable; Nestor is not ready" >&2
+            fi
+        done
+    }
+    mark_ready
+    watch_webapp &
+    track "$!" webapp-readiness
 fi
 echo "Nestor ($mode) supervising services. Ctrl+C to stop."
 rc=0

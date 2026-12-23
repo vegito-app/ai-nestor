@@ -13,70 +13,57 @@ if [[ "${1:-}" == --config ]]; then
     exec ${docker_compose} config "$@"
 fi
 
-CONTAINER_NAME="nestor"
+CONTAINER_NAME=nestor
+startup_timeout=${NESTOR_STARTUP_TIMEOUT:-900}
+[[ "$startup_timeout" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid NESTOR_STARTUP_TIMEOUT" >&2; exit 2; }
+read -ra PORTS <<< "${NESTOR_PORTS_TO_WAIT_FOR:-2375 5901 8787}"
 
-PORTS_TO_WAIT_FOR=${NESTOR_PORTS_TO_WAIT_FOR:-"2375 5901 8787"}
+# Detached up must finish successfully before any readiness polling.
+# In particular, a port collision must return Compose's failure immediately.
+echo "📱 Launching nestor compose..."
+if ${docker_compose} up -d "$CONTAINER_NAME"; then
+    :
+else
+    rc=$?
+    echo "❌ Compose failed to start $CONTAINER_NAME (exit $rc)" >&2
+    exit "$rc"
+fi
 
-# Convert space-separated string to bash array
-read -ra PORTS <<< "$PORTS_TO_WAIT_FOR"
-
-bg_pids=()
-compose_pid=
-wait_pid=
-
-# Function to kill background jobs (waiter only)
-kill_jobs() {     
-  echo "🧹 Cleaning up background jobs..." 
-    if [[ -n "${wait_pid:-}" ]]; then
-      kill "$wait_pid" 2>/dev/null || true
-      wait "$wait_pid" 2>/dev/null || true
-    fi
+# Show startup logs without keeping an attached 'compose up' process alive.
+${docker_compose} logs --follow --tail 100 "$CONTAINER_NAME" &
+logs_pid=$!
+cleanup() {
+    kill "$logs_pid" 2>/dev/null || true
+    wait "$logs_pid" 2>/dev/null || true
 }
-trap kill_jobs EXIT
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
-
-
-echo "📱 Launching nestor compose in background..."
-
-${docker_compose} up nestor 2>&1 &
-compose_pid=$!
-
-# Start waiting for ports in a background subshell
-{
-  for port in "${PORTS[@]}"; do
-    until ${docker_compose} exec nestor nc -z $CONTAINER_NAME $port; do
-      echo "⏳ Waiting for $CONTAINER_NAME on port $port..."
-      sleep 1
+ready() {
+    local port
+    for port in "${PORTS[@]}"; do
+        ${docker_compose} exec -T "$CONTAINER_NAME" nc -z -w 2 "$CONTAINER_NAME" "$port" >/dev/null 2>&1 || return 1
     done
-  done
-  echo "✅ $CONTAINER_NAME is healthy on all ports!"
+    # A marker by itself does not prove that the Webapp is still serving.
+    ${docker_compose} exec -T "$CONTAINER_NAME" /usr/local/bin/nestor-container-healthcheck.sh
 }
 
-# Start waiting for ports in a background subshell
-{
-  until ${docker_compose} exec ${CONTAINER_NAME} test -f /tmp/.nestor-agent-ready; do
-    echo "⏳ Waiting for $CONTAINER_NAME to start..."
-    sleep 1
-  done
-  echo "✅ $CONTAINER_NAME ai agent s "
-} 
-
-# 🏁 Wait for either compose or wait-loop to finish
-set +e
-exit_code=0
+deadline=$((SECONDS + startup_timeout))
 while :; do
-  if ! kill -0 $compose_pid 2>/dev/null; then
-    echo "❌ Compose process exited prematurely!"
-    exit_code=1
-    break
-  fi
-  if ! kill -0 $wait_pid 2>/dev/null; then
-    echo "🥳 All nestor ports are ready!"
-    exit_code=0
-    break
-  fi
-  sleep 1
+    running=$(${docker_compose} ps --status running -q "$CONTAINER_NAME")
+    if [[ -z "$running" ]]; then
+        echo "❌ $CONTAINER_NAME is no longer running" >&2
+        exit 1
+    fi
+    if ready; then
+        echo "✅ $CONTAINER_NAME is healthy"
+        exit 0
+    fi
+    if (( SECONDS >= deadline )); then
+        echo "❌ Timeout waiting for $CONTAINER_NAME readiness after ${startup_timeout}s" >&2
+        exit 1
+    fi
+    echo "⏳ Waiting for $CONTAINER_NAME readiness..."
+    sleep 1
 done
-
-exit $exit_code
-

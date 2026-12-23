@@ -731,6 +731,32 @@ Public source availability does not imply permission to redistribute, modify or 
 Software Engineer — Backend Systems, Cloud Infrastructure, Developer Platforms and Autonomous AI Engineering.
 
 GitHub: [davidberichon](https://github.com/davidberichon)
+## Startup and readiness
+
+The Compose launcher starts Nestor in detached mode, returns the original
+Compose error on startup failure, and then waits up to
+`NESTOR_STARTUP_TIMEOUT` seconds (default: 900). It also fails if the
+container stops running. Startup logs are followed during this wait.
+
+The gateway's Webapp must serve valid Hermes JSON on `/api/status` both
+directly and through port 9229. If the endpoint requires authentication,
+at least one provider must be registered. A TCP listener alone is not
+readiness. The startup marker is removed when these probes fail and restored
+when they recover; the Docker healthcheck independently probes both endpoints.
+The optional SSH bridge's startup result is recorded in the marker as
+`ssh_bridge` (`disabled`, `ready`, or `failed`).
+
+Configure Hermes Webapp authentication before starting an instance with an
+external `webapp.public_url`. For example, as the Nestor user, run
+`hermes webapp password` or configure your intended OAuth/token provider.
+The launcher never removes the URL or disables the authentication gate.
+
+Run the offline startup regression tests with:
+
+```sh
+python3 ssh-bridge/tests/startup.py
+```
+
 ## Optional SSH bridge inside Nestor
 
 The generic image and Compose service come from
