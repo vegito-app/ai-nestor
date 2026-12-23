@@ -9,7 +9,7 @@ if [[ "${NESTOR_SSH_BRIDGE:-false}" == true && "$docker_compose" != *"ssh-bridge
     docker_compose+=" -f ${NESTOR_DIR}/ssh-bridge/docker-compose.host.yml"
 fi
 # Keep GPU selection identical for preview and startup.
-gpu_mode=${NESTOR_GPU_MODE:-nvidia}
+gpu_mode=${NESTOR_GPU_MODE:-none}
 case "$gpu_mode" in
     nvidia) gpu_override=docker-compose-nvidia.yml ;;
     cdi-dind) gpu_override=docker-compose-cdi.yml ;;
@@ -56,10 +56,11 @@ if [[ "$gpu_mode" == cdi-dind ]]; then
     esac
 fi
 
+# Recreate only after provisioning succeeds; no Make prerequisite removes the old container.
 # Detached up must finish successfully before any readiness polling.
 # In particular, a port collision must return Compose's failure immediately.
 echo "📱 Launching nestor compose..."
-if ${docker_compose} up -d "$CONTAINER_NAME"; then
+if ${docker_compose} up -d --force-recreate "$CONTAINER_NAME"; then
     :
 else
     rc=$?

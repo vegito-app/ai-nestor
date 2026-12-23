@@ -9,7 +9,7 @@ ensure-vscode-store-volume \
 vegito-docker-login
 	@echo "🟢 Starting Devcontainer VSCode..."
 	NESTOR_DOCKER_COMPOSE="$(NESTOR_DOCKER_COMPOSE)" \
-	  $(MAKE) nestor-container-config-show dev
+	  $(MAKE) nestor-container-config-check dev
 	@echo "🟢 Devcontainer VSCode is up and running."
 .PHONY: devcontainer-vscode
 
@@ -49,6 +49,6 @@ NESTOR_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES ?= $(NESTOR_DOCKER_COMPOSE_SERVICES
 $(NESTOR_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES:%=devcontainer-vscode-%): vegito-docker-login
 	@echo "🟢 Starting $(@:devcontainer-vscode-%=%) for vscode-server ..."
 	NESTOR_DOCKER_COMPOSE="$(NESTOR_DEVCONTAINER_DOCKER_COMPOSE_VSCODE)" \
-	  $(MAKE) nestor-container-config-show $(@:devcontainer-vscode-%=%)
+	  $(MAKE) nestor-container-config-check $(@:devcontainer-vscode-%=%)
 	@echo "🟢 $(@:devcontainer-vscode-%=%) for vscode-server is up and running."
 .PHONY: $(NESTOR_DEVCONTAINERS_DOCKER_COMPOSE_SERVICES:%=devcontainer-vscode-%)
