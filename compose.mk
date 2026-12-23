@@ -5,17 +5,23 @@ NESTOR_DOCKER_COMPOSE ?= docker compose \
 export NESTOR_SSH_BRIDGE ?= false
 
 ifeq ($(NESTOR_SSH_BRIDGE),true)
+ifeq ($(findstring ssh-bridge/docker-compose.host.yml,$(NESTOR_DOCKER_COMPOSE)),)
 NESTOR_DOCKER_COMPOSE += -f $(CURDIR)/ssh-bridge/docker-compose.host.yml
+endif
 endif
 
 # The launcher also selects this override when invoked without Make.
-export NESTOR_GPU_MODE ?= nvidia
+export NESTOR_GPU_MODE ?= none
 export NESTOR_CDI_PROVISION ?= true
 
 ifeq ($(NESTOR_GPU_MODE),nvidia)
+ifeq ($(findstring docker-compose-nvidia.yml,$(NESTOR_DOCKER_COMPOSE)),)
 NESTOR_DOCKER_COMPOSE += -f $(CURDIR)/docker-compose-nvidia.yml
+endif
 else ifeq ($(NESTOR_GPU_MODE),cdi-dind)
+ifeq ($(findstring docker-compose-cdi.yml,$(NESTOR_DOCKER_COMPOSE)),)
 NESTOR_DOCKER_COMPOSE += -f $(CURDIR)/docker-compose-cdi.yml
+endif
 else ifneq ($(NESTOR_GPU_MODE),none)
 $(error Invalid NESTOR_GPU_MODE: $(NESTOR_GPU_MODE))
 endif
@@ -23,9 +29,14 @@ endif
 NESTOR_DOCKER_COMPOSE_SERVICES ?= nestor 
 
 nestor-container-config-show:
-	@echo "📦 Showing container configuration..."
+	@echo "⚠️  Showing full resolved Compose configuration (may contain secrets)" >&2
 	@bash $(CURDIR)/docker-compose-up.sh --config
 .PHONY: nestor-container-config-show
+
+nestor-container-config-check:
+	@echo "📦 Validating container configuration..."
+	@bash $(CURDIR)/docker-compose-up.sh --config --quiet
+.PHONY: nestor-container-config-check
 
 NESTOR_CONTAINER_EXEC ?= $(NESTOR_DOCKER_COMPOSE) exec nestor
 

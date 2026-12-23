@@ -7,7 +7,7 @@ NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)/$(NE
 export NESTOR_PUBLIC_REPOSITORY ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)
 export NESTOR_CACHE_REPOSITORY  ?= $(VEGITO_DOCKER_CACHE_REPOSITORY)
 
-nestor-container-up: nestor-container-rm nestor-ai-network-ensure
+nestor-container-up: nestor-ai-network-ensure
 	@$(NESTOR_DIR)/docker-compose-up.sh
 	@$(NESTOR_DOCKER_COMPOSE) logs nestor
 	@echo

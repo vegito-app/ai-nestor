@@ -34,11 +34,18 @@ fi
 # Use the packaged binary for privileged generation, never a repository script.
 args=(/usr/bin/nvidia-ctk cdi generate --vendor=vegito.app --class=gpu-dind
       --disable-hook=disable-device-node-modification "--output=$file")
+manual() {
+    echo "CDI: custom device missing; provision it manually on the Docker host:" >&2
+    printf '  sudo' >&2
+    printf ' %q' "${args[@]}" >&2
+    printf '\n' >&2
+    echo "CDI: then rerun the previous make command. Use NESTOR_GPU_MODE=none only if GPU injection is not required." >&2
+}
 echo "CDI: generating $file"
 if [[ "$(id -u)" == 0 ]]; then
-    "${args[@]}" || fail "generation failed"
+    "${args[@]}" || { manual; fail "generation failed"; }
 else
-    sudo -n "${args[@]}" || fail "generation failed; run sudo -v on the host or provision the specification separately"
+    sudo -n "${args[@]}" || { manual; fail "generation failed; no container was recreated"; }
 fi
-available || fail "$device not registered after generation"
+available || { manual; fail "$device not registered after generation"; }
 echo "CDI: ready: $device"

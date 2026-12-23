@@ -67,12 +67,10 @@ llmfit-recommend: nestor-llmfit-recommend
 .PHONY: llmfit-recommend
 
 server-restart:
-	@$(MAKE) nestor-container-rm
 	@$(MAKE) nestor-container-up
-.PHONY: server-rebuild
+.PHONY: server-restart
 
 server-rebuild: images
-	@$(MAKE) nestor-container-rm
 	@$(MAKE) nestor-container-up
 .PHONY: server-rebuild
 

@@ -533,7 +533,7 @@ docker compose -f docker-compose-dev.yml config
 Inspect the deployment configuration before starting the runtime:
 
 ```bash
-make nestor-container-config-show
+make nestor-container-config-check
 ```
 
 ```bash
@@ -733,7 +733,8 @@ Software Engineer — Backend Systems, Cloud Infrastructure, Developer Platforms
 GitHub: [davidberichon](https://github.com/davidberichon)
 ## Startup and readiness
 
-The Compose launcher starts Nestor in detached mode, returns the original
+The Compose launcher provisions any requested CDI device before recreating
+Nestor in detached mode, returns the original
 Compose error on startup failure, and then waits up to
 `NESTOR_STARTUP_TIMEOUT` seconds (default: 900). It also fails if the
 container stops running. Startup logs are followed during this wait.
@@ -762,12 +763,16 @@ python3 ssh-bridge/tests/startup.py
 The root Compose file is hardware-neutral. The launcher and Make select
 one hardware override:
 
-- `NESTOR_GPU_MODE=nvidia` (default): original NVIDIA runtime and
+- `NESTOR_GPU_MODE=nvidia`: original NVIDIA runtime and
   `/dev/nvidia0`, via `docker-compose-nvidia.yml`.
 - `NESTOR_GPU_MODE=cdi-dind`: native Docker CDI and `runc`, via
   `docker-compose-cdi.yml`.
-- `NESTOR_GPU_MODE=none`: no explicit GPU injection; this is not GPU
+- `NESTOR_GPU_MODE=none` (default): runc, no explicit GPU injection; this is not GPU
   isolation because the Nestor container remains privileged.
+
+Automatic VSCode startup uses quiet Compose validation rather than printing
+interpolated environment variables. Use `nestor-container-config-show` only
+for local troubleshooting: the resolved configuration may contain secrets.
 
 Raw Compose commands must include the intended GPU override explicitly;
 the base file alone no longer selects NVIDIA.
@@ -789,7 +794,7 @@ On the **Linux host of the native Docker daemon**, before deploying:
 
 ```sh
 # Preview never creates a CDI specification or asks for sudo.
-make NESTOR_GPU_MODE=cdi-dind NESTOR_SSH_BRIDGE=true nestor-container-config-show
+make NESTOR_GPU_MODE=cdi-dind NESTOR_SSH_BRIDGE=true nestor-container-config-check
 
 # Authorize the packaged nvidia-ctk binary only when a new spec is needed.
 sudo -v
@@ -799,7 +804,10 @@ make NESTOR_GPU_MODE=cdi-dind NESTOR_SSH_BRIDGE=true \
 
 The launcher provisions the custom CDI device before Compose up when it
 is missing, using non-interactive sudo (or an already-root host user).
-It fails rather than falling back to legacy NVIDIA injection. The spec
+If sudo is unavailable, the launcher prints the exact manual command and
+fails before recreating the existing container. It never silently falls back
+to another GPU mode. Without any GPU or bridge options, startup does not
+require CDI or sudo. The spec
 is generated at `/var/run/cdi/vegito-gpu-dind.yaml`; existing registered
 devices are reused. After a driver change, regenerate this custom file
 on the host before recreating Nestor. To manage provisioning separately
