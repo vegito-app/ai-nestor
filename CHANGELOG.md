@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.9](https://github.com/vegito-app/ai-nestor/compare/v0.0.8...v0.0.9) (2026-12-23)
+
+
+### Bug Fixes
+
+* **compose:** resolve the external Nestor network consistently per stack ([4d7d18f](https://github.com/vegito-app/ai-nestor/commit/4d7d18f8fc885433d59d249f3471e41e7f751563))
+
 ### [0.0.8](https://github.com/vegito-app/ai-nestor/compare/v0.0.7...v0.0.8) (2026-12-23)
 
 
