@@ -2,25 +2,22 @@
 set -euo pipefail
 
 scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-root=$(dirname "$scripts")
-state="${NESTOR_CACHE:-${CONTAINER_DATA:-$root/.containers/nestor}}/ssh-bridge"
-checkout="$state/docker-ssh-bridge"
+checkout="${NESTOR_SSH_BRIDGE_WORKTREE:-/workspaces/docker-ssh-bridge}"
 fail() { echo "SSH Bridge: $*" >&2; exit 1; }
 
 # Install needs Git only, before dockerd is ready.
 if [[ "${1:-}" == install ]]; then
     repo=${NESTOR_SSH_BRIDGE_REPO:-https://github.com/vegito-app/docker-over-ssh-bridge.git}
     ref=${NESTOR_SSH_BRIDGE_REF:-8c802e7bcfac12c3dde5643a05ad4f7358127097}
-    mkdir -p "$state"
+    mkdir -p "$(dirname "$checkout")"
     if [[ ! -e "$checkout" ]]; then
         GIT_TERMINAL_PROMPT=0 git clone --no-checkout "$repo" "$checkout"
         GIT_TERMINAL_PROMPT=0 git -C "$checkout" fetch origin "$ref"
         git -C "$checkout" checkout --detach FETCH_HEAD
     else
         test -e "$checkout/.git" || fail "Not a Git checkout: $checkout"
-        # Preserve agent changes. Changing the ref is an explicit operator action.
-        [[ "$(git -C "$checkout" rev-parse HEAD)" == "$ref" ]] ||
-            fail "Checkout differs from pinned ref $ref; review it before upgrading"
+        # Reuse the operator checkout without fetching, checking out or resetting it.
+        echo "SSH Bridge: using existing checkout $(git -C "$checkout" rev-parse HEAD)"
     fi
     exit 0
 fi
@@ -36,7 +33,7 @@ export DOCKER_HOST="$endpoint"
 docker info --format '{{json .SecurityOptions}}' | grep -q 'name=rootless' || fail "Expected rootless daemon"
 
 export NESTOR_SSH_BRIDGE_SCRIPTS="$scripts"
-export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$state/authorized_keys"
+export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$checkout/authorized_keys"
 export NESTOR_SSH_BRIDGE_IMAGE="${NESTOR_SSH_BRIDGE_IMAGE:-dbndev/ssh-bridge}"
 export VEGITO_DNS_SERVER="${VEGITO_DNS_SERVER:-}"
 compose() {

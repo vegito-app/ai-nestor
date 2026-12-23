@@ -13,7 +13,7 @@ if DOCKER_HOST=unix:///var/run/docker.sock bash "$root/ssh-bridge/ssh-container-
 fi
 export NESTOR_SSH_BRIDGE_SOCKET=/run/user/1000/docker.sock
 export NESTOR_SSH_BRIDGE_SCRIPTS="$root/ssh-bridge"
-export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS=/tmp/agent.pub
+export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$checkout/authorized_keys"
 export VEGITO_DNS_SERVER=
 docker compose --env-file /dev/null -f "$checkout/docker-compose.yml" \
     -f "$root/ssh-bridge/docker-compose.override.yml" config --format json |
@@ -28,6 +28,7 @@ m={x["target"]:x for x in s["volumes"]}
 assert m["/var/run/docker.sock"]["source"]=="/run/user/1000/docker.sock"
 assert m["/workspaces"]["source"]=="/workspaces"
 assert m["/run/agent-keys"]["read_only"]
+assert m["/run/agent-keys"]["source"].endswith("/authorized_keys")
 assert not m["/var/run/docker.sock"]["bind"]["create_host_path"]
 assert s["entrypoint"][1].endswith("/ssh-container-start.sh")
 assert not s.get("command")

@@ -734,17 +734,21 @@ GitHub: [davidberichon](https://github.com/davidberichon)
 ## Optional SSH bridge inside Nestor
 
 The generic image and Compose service come from
-`vegito-app/docker-over-ssh-bridge`. The bridge checkout is pinned by
-`NESTOR_SSH_BRIDGE_REF` and cloned to
-`.containers/nestor/ssh-bridge/docker-ssh-bridge` during installation. Set
-`NESTOR_SSH_BRIDGE_REPO` to an authenticated Git URL if necessary. To upgrade,
-review the independent checkout and update it and the configured commit
-together. The installer never resets existing edits.
+`vegito-app/docker-over-ssh-bridge`. By default Nestor reuses the existing
+`/workspaces/docker-ssh-bridge` checkout. It never resets or updates that
+checkout. If absent, the installer clones the repository at the commit
+specified by `NESTOR_SSH_BRIDGE_REF`. Set `NESTOR_SSH_BRIDGE_WORKTREE` to an
+absolute path inside Nestor to use an independent checkout, and
+`NESTOR_SSH_BRIDGE_REPO` to an authenticated Git URL if necessary.
 
-Before deploying, put the agent's **public** key in
-`.containers/nestor/ssh-bridge/authorized_keys` in the Nestor workspace on
-the lab host. This file may contain several authorized public keys. Keep the
-private key on the agent's machine.
+Before deploying, append the agent's **public** key to the native
+`authorized_keys` file at the root of that checkout, preserving its existing
+entries. The rootless startup copies that file into its own SSH
+configuration for namespace root. Keep the private key on the agent's
+machine. The key file is ignored by the bridge repository and must stay
+outside Git. If the same checkout also serves a native Docker SSH bridge,
+that bridge may authorize the new key when it next installs the file.
+Use an independent checkout if the agent must only access the inner daemon.
 
 Deploy on pc-vanves, using the existing Make targets:
 
