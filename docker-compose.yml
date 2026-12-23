@@ -27,9 +27,6 @@ services:
       NESTOR_OLLAMA: ollama
       DISPLAY: ${NESTOR_DISPLAY:-:1}
       WAYLAND_DISPLAY_NAME: ${NESTOR_DESKTOP_XPRA_WAYLAND_DISPLAY_NAME:-wayland-1}
-    runtime: nvidia
-    devices:
-      - /dev/nvidia0
     working_dir: ${PWD}
     shm_size: "8gb"
     ports:

@@ -8,6 +8,23 @@ docker_compose=${NESTOR_DOCKER_COMPOSE:-docker compose -f ${NESTOR_DIR}/docker-c
 if [[ "${NESTOR_SSH_BRIDGE:-false}" == true && "$docker_compose" != *"ssh-bridge/docker-compose.host.yml"* ]]; then
     docker_compose+=" -f ${NESTOR_DIR}/ssh-bridge/docker-compose.host.yml"
 fi
+# Keep GPU selection identical for preview and startup.
+gpu_mode=${NESTOR_GPU_MODE:-nvidia}
+case "$gpu_mode" in
+    nvidia) gpu_override=docker-compose-nvidia.yml ;;
+    cdi-dind) gpu_override=docker-compose-cdi.yml ;;
+    none) gpu_override= ;;
+    *) echo "Invalid NESTOR_GPU_MODE: $gpu_mode (nvidia, cdi-dind, none)" >&2; exit 2 ;;
+esac
+for candidate in docker-compose-nvidia.yml docker-compose-cdi.yml; do
+    if [[ "$docker_compose" == *"$candidate"* && "$candidate" != "$gpu_override" ]]; then
+        echo "Conflicting GPU override: $candidate (NESTOR_GPU_MODE=$gpu_mode)" >&2
+        exit 2
+    fi
+done
+if [[ -n "$gpu_override" && "$docker_compose" != *"$gpu_override"* ]]; then
+    docker_compose+=" -f ${NESTOR_DIR}/$gpu_override"
+fi
 if [[ "${1:-}" == --config ]]; then
     shift
     exec ${docker_compose} config "$@"
@@ -17,6 +34,27 @@ CONTAINER_NAME=nestor
 startup_timeout=${NESTOR_STARTUP_TIMEOUT:-900}
 [[ "$startup_timeout" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid NESTOR_STARTUP_TIMEOUT" >&2; exit 2; }
 read -ra PORTS <<< "${NESTOR_PORTS_TO_WAIT_FOR:-2375 5901 8787}"
+
+# Provision only when explicitly using CDI on the Docker host. A remote
+# daemon must be provisioned independently; never modify the client machine.
+if [[ "$gpu_mode" == cdi-dind ]]; then
+    case "${NESTOR_CDI_PROVISION:-true}" in
+        true)
+            if [[ "$docker_compose" != "docker compose"* ]]; then
+                echo "Automatic CDI provisioning requires local docker compose" >&2
+                exit 2
+            fi
+            case " $docker_compose " in
+                *" --context"*|*" --host"*|*" -H"*)
+                    echo "Explicit Docker endpoint: provision CDI on the daemon host; set NESTOR_CDI_PROVISION=false" >&2
+                    exit 2 ;;
+            esac
+            bash "${NESTOR_DIR}/hardware/nvidia-cdi-install.sh"
+            ;;
+        false) echo "Using pre-provisioned CDI on Docker daemon host" ;;
+        *) echo "Invalid NESTOR_CDI_PROVISION (true/false)" >&2; exit 2 ;;
+    esac
+fi
 
 # Detached up must finish successfully before any readiness polling.
 # In particular, a port collision must return Compose's failure immediately.

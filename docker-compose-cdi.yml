@@ -1,0 +1,6 @@
+# Native Docker CDI injection for GPU-enabled rootless DinD.
+services:
+  nestor:
+    runtime: runc
+    devices: !override
+      - "vegito.app/gpu-dind=all"

@@ -1,0 +1,6 @@
+# Legacy NVIDIA injection; keep separate from the hardware-neutral base.
+services:
+  nestor:
+    runtime: nvidia
+    devices:
+      - /dev/nvidia0

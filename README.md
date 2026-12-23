@@ -533,11 +533,11 @@ docker compose -f docker-compose-dev.yml config
 Inspect the deployment configuration before starting the runtime:
 
 ```bash
-docker compose config --services
+make nestor-container-config-show
 ```
 
 ```bash
-docker compose up -d
+make nestor-container-up
 ```
 
 ```bash
@@ -755,6 +755,72 @@ Run the offline startup regression tests with:
 
 ```sh
 python3 ssh-bridge/tests/startup.py
+```
+
+## GPU modes and native CDI for rootless DinD
+
+The root Compose file is hardware-neutral. The launcher and Make select
+one hardware override:
+
+- `NESTOR_GPU_MODE=nvidia` (default): original NVIDIA runtime and
+  `/dev/nvidia0`, via `docker-compose-nvidia.yml`.
+- `NESTOR_GPU_MODE=cdi-dind`: native Docker CDI and `runc`, via
+  `docker-compose-cdi.yml`.
+- `NESTOR_GPU_MODE=none`: no explicit GPU injection; this is not GPU
+  isolation because the Nestor container remains privileged.
+
+Raw Compose commands must include the intended GPU override explicitly;
+the base file alone no longer selects NVIDIA.
+
+The NVIDIA device-node modification hook inserts a mount under procfs
+that prevents mounting a fresh procfs in Nestor's nested user namespace.
+The CDI variant omits only that hook in a distinct device specification,
+`vegito.app/gpu-dind=all`. It does not alter the normal NVIDIA CDI
+specification, runtime configuration, or other containers. This is a
+deliberate opt-in because it removes the hook's device-node protection
+for users of this CDI device. It is not a GPU access-control boundary.
+
+Use Docker Engine >= 28.3 and Compose >= 2.24.4. NVIDIA Container
+Toolkit must support vendor/class selection and disabling individual
+hooks. Prefer 1.20.3 or later (1.20.2 has a documented CDI user
+namespace startup issue).
+
+On the **Linux host of the native Docker daemon**, before deploying:
+
+```sh
+# Preview never creates a CDI specification or asks for sudo.
+make NESTOR_GPU_MODE=cdi-dind NESTOR_SSH_BRIDGE=true nestor-container-config-show
+
+# Authorize the packaged nvidia-ctk binary only when a new spec is needed.
+sudo -v
+make NESTOR_GPU_MODE=cdi-dind NESTOR_SSH_BRIDGE=true \
+     NESTOR_SSH_BRIDGE_HOST_PORT=22023 nestor-container-up
+```
+
+The launcher provisions the custom CDI device before Compose up when it
+is missing, using non-interactive sudo (or an already-root host user).
+It fails rather than falling back to legacy NVIDIA injection. The spec
+is generated at `/var/run/cdi/vegito-gpu-dind.yaml`; existing registered
+devices are reused. After a driver change, regenerate this custom file
+on the host before recreating Nestor. To manage provisioning separately
+or use a remote Docker context, set `NESTOR_CDI_PROVISION=false` and
+install the specification on the daemon host first:
+
+```sh
+sudo nvidia-ctk cdi generate --vendor=vegito.app --class=gpu-dind \
+    --disable-hook=disable-device-node-modification \
+    --output=/var/run/cdi/vegito-gpu-dind.yaml
+nvidia-ctk cdi list
+```
+
+No CDI provisioning takes place inside the nested rootless Docker daemon
+or SSH bridge. Validate both GPU access and nested container creation
+on the actual host before using this mode routinely.
+
+Offline launcher regression tests (run from a workstation, not a container):
+
+```sh
+python3 hardware/tests/gpu.py
 ```
 
 ## Optional SSH bridge inside Nestor
