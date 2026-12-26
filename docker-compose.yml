@@ -44,8 +44,6 @@ services:
 
     volumes:
       - /workspaces:/workspaces
-      - ${PWD}/container-install.sh:/usr/local/bin/nestor-container-install.sh:ro
-
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
       - type: bind
         source: ${AI_WORKSPACES:-/workspaces/ai}
