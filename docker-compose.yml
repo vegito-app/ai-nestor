@@ -31,6 +31,7 @@ services:
     shm_size: "8gb"
     ports:
       - "${NESTOR_DESKTOP_XPRA:-59110}:5901/tcp" # Xpra
+      - "${NESTOR_DESKTOP_XPRA:-22023}:2222/tcp" # Xpra
       - "${NESTOR_OLLAMA_PORT:-11434}:12434/tcp" # Ollama API
       - "${NESTOR_HERMES_PORT:-8787}:8888/tcp" # Hermes web UI
       - "${NESTOR_HERMES_DASHBOARD_PORT:-9119}:9229/tcp" # Hermes dashboard
@@ -63,16 +64,18 @@ services:
     # - Extra host to the container to resolve the internal DNS unavailable
     extra_hosts:
       - "chat.vegito.app=10.5.5.7"
-    command: |
-      bash -c '
-      set -euo pipefail
+    # command: |
+    #   bash -c '
+    #   set -euo pipefail
       
-      cat <<EOF > ~/.bashrc.d/90-nestor.sh
-      # Environment variables
-      export OLLAMA_HOST="http://127.0.0.1:11434
-      EOF
-      exec nestor-agent-start.sh
-      '
+    #   cat <<EOF > ~/.bashrc.d/90-nestor.sh
+    #   # Environment variables
+    #   export OLLAMA_HOST="http://127.0.0.1:11434
+    #   EOF
+    #   exec nestor-agent-start.sh
+      # '
+    entrypoint: bash
+    command: -c 'sleep infinity'
     #   echo "🧼 Cleaning stale Desktop-X runtime state..."
 
     #   rm -f /tmp/.xdisplay-ready
