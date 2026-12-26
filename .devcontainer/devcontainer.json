@@ -1,5 +1,6 @@
 {
   "name": "Go Dev Container",
+  "initializeCommand": ["bash", "${localWorkspaceFolder}/.devcontainer/initialize.sh"],
   "dockerComposeFile": [
     "../docker-compose.yml",
     "../docker-compose-dev.yml",
