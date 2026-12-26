@@ -6,7 +6,7 @@ checkout="${NESTOR_SSH_BRIDGE_WORKTREE:-/workspaces/docker-ssh-bridge}"
 fail() { echo "SSH Bridge: $*" >&2; exit 1; }
 
 # Only instance-specific keys; never use the generic checkout's authorized_keys.
-keys_dir="${NESTOR_CACHE:-${NESTOR_DIR:-$PWD}/.containers/nestor}/project-ssh"
+keys_dir="${NESTOR_SSH_BRIDGE_CACHE:-${NESTOR_DIR:-$PWD}/.containers/nestor}/project/ssh"
 export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$keys_dir/authorized_keys"
 validate_key_path() {
     [[ ! -L "$keys_dir" && ! -L "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS" ]] ||

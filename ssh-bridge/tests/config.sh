@@ -47,10 +47,10 @@ cat > "$tmp/bin/git" <<'EOF'
 echo fixture-commit
 EOF
 chmod +x "$tmp/bin/git"
-export NESTOR_CACHE="$tmp/nestor"
+export NESTOR_SSH_BRIDGE_CACHE="$tmp/nestor"
 export NESTOR_SSH_BRIDGE_WORKTREE="$tmp/checkout"
 PATH="$tmp/bin:$PATH" bash "$root/ssh-bridge/ssh-container-up.sh" install
-export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$NESTOR_CACHE/ssh-bridge/authorized_keys"
+export NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS="$NESTOR_SSH_BRIDGE_CACHE/ssh-bridge/authorized_keys"
 test -f "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
 test ! -s "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
 printf 'nestor-only fixture\n' > "$NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS"
