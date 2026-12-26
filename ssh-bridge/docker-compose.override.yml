@@ -5,8 +5,8 @@ services:
     user: "0:0"
     init: true
     restart: "on-failure:3"
-    working_dir: /workspaces
-    entrypoint: ["/bin/bash", "${NESTOR_SSH_BRIDGE_SCRIPTS:?}/ssh-container-start.sh"]
+    working_dir: ${PWD}
+    entrypoint: ["/bin/bash", "${NESTOR_SSH_BRIDGE_SCRIPTS:-${PWD}/ssh-bridge}/ssh-container-start.sh"]
     command: []
     ports: !override
       - "0.0.0.0:${NESTOR_SSH_BRIDGE_PORT:-22022}:22"
@@ -23,9 +23,10 @@ services:
         source: /workspaces
         target: /workspaces
         bind: {create_host_path: false}
+      - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
       - type: bind
-        source: ${NESTOR_SSH_BRIDGE_SCRIPTS:?}
-        target: ${NESTOR_SSH_BRIDGE_SCRIPTS:?}
+        source: ${NESTOR_SSH_BRIDGE_SCRIPTS:-${PWD}/ssh-bridge}
+        target: ${NESTOR_SSH_BRIDGE_SCRIPTS:-${PWD}/ssh-bridge}
         read_only: true
         bind: {create_host_path: false}
       - type: bind

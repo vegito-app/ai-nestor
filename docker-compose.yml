@@ -9,6 +9,7 @@ services:
     image: ${NESTOR_IMAGE_VERSION:-registry-public.vegito.app/vegito-app/vegito-ai-nestor:nestor-${VERSION}}
     environment:
       AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
+      DISPLAY: ${NESTOR_DISPLAY:-:1}
       DOCKER_HOST: unix:///run/user/1000/docker.sock
       HERMES_DASHBOARD_PORT: 9119
       NESTOR_HERMES_WEBAPP_AUTH_PROVIDER: ${NESTOR_HERMES_WEBAPP_AUTH_PROVIDER:-configured}
@@ -21,27 +22,25 @@ services:
       MATTERMOST_REPLY_MODE: ${HERMES_MATTERMOST_REPLY_MODE:-thread}
       MATTERMOST_TOKEN: ${HERMES_MATTERMOST_AGENT_BOT_TOKEN:-}
       MATTERMOST_URL: ${HERMES_MATTERMOST_URL:-:8065}
+      NESTOR_OLLAMA: ollama
+      NESTOR_SSH_BRIDGE: true
       OLLAMA_LISTEN_ADDR: ai-nestor:11434
       OPENAI_API_KEY: ${HERMES_MATTERMOST_OPENAI_API_KEY:-}
       ROOT_DOCKER_HOST: unix:///var/run/docker.sock
       TERMINAL_ENV: ${HERMES_MATTERMOST_TERMINAL_ENV:-local}
-      NESTOR_OLLAMA: ollama
-      DISPLAY: ${NESTOR_DISPLAY:-:1}
       WAYLAND_DISPLAY_NAME: ${NESTOR_DESKTOP_XPRA_WAYLAND_DISPLAY_NAME:-wayland-1}
     runtime: runc
     working_dir: ${PWD}
     shm_size: "8gb"
     ports:
       - "${NESTOR_DESKTOP_XPRA:-59110}:5901/tcp" # Xpra
-      - "${NESTOR_SSH_BRIDGE_PORT:-22023}:2222/tcp" # Xpra
-      - "${NESTOR_OLLAMA_PORT:-11434}:12434/tcp" # Ollama API
-      - "${NESTOR_HERMES_PORT:-8787}:8888/tcp" # Hermes web UI
       - "${NESTOR_HERMES_DASHBOARD_PORT:-9119}:9229/tcp" # Hermes dashboard
+      - "${NESTOR_HERMES_PORT:-8787}:8888/tcp" # Hermes web UI
+      - "${NESTOR_OLLAMA_PORT:-11434}:12434/tcp" # Ollama API
+      - "${NESTOR_SSH_BRIDGE_PORT:-22023}:2222/tcp" # Xpra
     volumes:
       - /workspaces:/workspaces
-
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
-
       - type: bind
         source: ${AI_WORKSPACES:-/workspaces/ai}
         target: /workspaces/ai
@@ -66,16 +65,18 @@ services:
     # - Extra host to the container to resolve the internal DNS unavailable
     extra_hosts:
       - "chat.vegito.app=10.5.5.7"
-    command: |
-      bash -c '
-      set -euo pipefail
+    # command: |
+    #   bash -c '
+    #   set -euo pipefail
       
-      cat <<EOF > ~/.bashrc.d/90-nestor.sh
-      # Environment variables
-      export OLLAMA_HOST="http://127.0.0.1:11434
-      EOF
-      exec nestor-agent-start.sh
-      '
+    #   cat <<EOF > ~/.bashrc.d/90-nestor.sh
+    #   # Environment variables
+    #   export OLLAMA_HOST="http://127.0.0.1:11434
+    #   EOF
+    #   exec nestor-agent-start.sh
+      # '
+    # entrypoint: bash
+    # command: -c 'sleep infinity'
     #   echo "🧼 Cleaning stale Desktop-X runtime state..."
 
     #   rm -f /tmp/.xdisplay-ready
