@@ -13,6 +13,9 @@ services:
       VEGITO_DOCKER_CACHE_REPOSITORY:
       ENABLE_LOCAL_CACHE:
       USE_REGISTRY_CACHE:
+      NESTOR_GPU_MODE:
+      # CDI: provision must be done on docker host. Cannot be done inside a container.
+      NESTOR_CDI_PROVISION: false
     networks:
       dev:
         aliases:
