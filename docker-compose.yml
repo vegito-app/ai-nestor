@@ -33,6 +33,7 @@ services:
     shm_size: "8gb"
     ports:
       - "${NESTOR_DESKTOP_XPRA:-59110}:5901/tcp" # Xpra
+      - "${NESTOR_SSH_BRIDGE_PORT:-22023}:2222/tcp" # Xpra
       - "${NESTOR_OLLAMA_PORT:-11434}:12434/tcp" # Ollama API
       - "${NESTOR_HERMES_PORT:-8787}:8888/tcp" # Hermes web UI
       - "${NESTOR_HERMES_DASHBOARD_PORT:-9119}:9229/tcp" # Hermes dashboard

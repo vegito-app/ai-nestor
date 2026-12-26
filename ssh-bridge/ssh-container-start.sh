@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -euxo pipefail
 
 # Namespace root maps to the Nestor user. No rootful host daemon allowed.
 awk 'NR == 1 { ok = ($1 == 0 && $2 != 0 && $3 == 1) } END { exit !ok }' /proc/self/uid_map ||
