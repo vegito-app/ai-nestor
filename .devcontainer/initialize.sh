@@ -9,15 +9,8 @@ gpu_mode=${NESTOR_GPU_MODE:-nvidia}
 
 case "$gpu_mode" in
     cdi-dind)
-        if [[ -e /.dockerenv || -e /run/.containerenv ]]; then
-            echo "Devcontainer: running inside a container; skipping host CDI provisioning."
-            echo "Devcontainer: CDI must already be provisioned on the Linux Docker daemon host."
-        else
-            # This installer also rejects nonlocal/remote and rootless daemons.
-            # Do not silently provision on the wrong host.
-            echo "Devcontainer: validating/provisioning CDI on the Docker daemon host"
-            bash "$repo_root/hardware/nvidia-cdi-install.sh"
-        fi
+        echo "Devcontainer: provisioning CDI on the Docker daemon host"
+        bash "$repo_root/hardware/nvidia-cdi-install.sh"
         ;;
     nvidia|none)
         echo "Devcontainer: CDI provisioning not required (NESTOR_GPU_MODE=$gpu_mode)"
