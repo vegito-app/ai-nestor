@@ -4,7 +4,7 @@ services:
     environment:
       NESTOR_SSH_BRIDGE: "true"
       NESTOR_SSH_BRIDGE_PORT: ${NESTOR_SSH_BRIDGE_PORT:-22022}
-      NESTOR_SSH_BRIDGE_IMAGE: ${NESTOR_SSH_BRIDGE_IMAGE:-registry-public.vegito.app/vegito-app/vegito-docker-over-ssh-bridge:server-nodejs-v0.0.1}
+      NESTOR_SSH_BRIDGE_IMAGE: ${NESTOR_SSH_BRIDGE_IMAGE:-registry-public.vegito.app/vegito-app/vegito-docker-over-ssh-bridge:server-nodejs-v0.0.4}
       NESTOR_SSH_BRIDGE_WORKTREE: ${NESTOR_SSH_BRIDGE_WORKTREE:-/workspaces/docker-ssh-bridge}
       NESTOR_SSH_BRIDGE_REPO: ${NESTOR_SSH_BRIDGE_REPO:-https://github.com/vegito-app/docker-over-ssh-bridge.git}
       NESTOR_SSH_BRIDGE_REF: ${NESTOR_SSH_BRIDGE_REF:-8c802e7bcfac12c3dde5643a05ad4f7358127097}
