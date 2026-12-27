@@ -11,6 +11,9 @@ services:
       AI_WORKSPACES: ${AI_WORKSPACES:-/workspaces/ai}
       DISPLAY: ${NESTOR_DISPLAY:-:1}
       DOCKER_HOST: unix:///run/user/1000/docker.sock
+      VEGITO_DOCKER_SOCKET: /run/user/1000/docker.sock
+      NESTOR_DESKTOP_STATE: ${NESTOR_DESKTOP_STATE:-auto}
+      NESTOR_DESKTOP_PACKAGES: ${NESTOR_DESKTOP_PACKAGES:-true}
       HERMES_DASHBOARD_PORT: 9119
       NESTOR_HERMES_WEBAPP_AUTH_PROVIDER: ${NESTOR_HERMES_WEBAPP_AUTH_PROVIDER:-configured}
       HERMES_DESKTOP: true
@@ -65,37 +68,37 @@ services:
     # - Extra host to the container to resolve the internal DNS unavailable
     extra_hosts:
       - "chat.vegito.app=10.5.5.7"
-    # command: |
-    #   bash -c '
-    #   set -euo pipefail
-      
-    #   cat <<EOF > ~/.bashrc.d/90-nestor.sh
-    #   # Environment variables
-    #   export OLLAMA_HOST="http://127.0.0.1:11434
-    #   EOF
-    #   exec nestor-agent-start.sh
+      # command: |
+      #   bash -c '
+      #   set -euo pipefail
+
+      #   cat <<EOF > ~/.bashrc.d/90-nestor.sh
+      #   # Environment variables
+      #   export OLLAMA_HOST="http://127.0.0.1:11434
+      #   EOF
+      #   exec nestor-agent-start.sh
       # '
-    # entrypoint: bash
-    # command: -c 'sleep infinity'
-    #   echo "🧼 Cleaning stale Desktop-X runtime state..."
+      # entrypoint: bash
+      # command: -c 'sleep infinity'
+      #   echo "🧼 Cleaning stale Desktop-X runtime state..."
 
-    #   rm -f /tmp/.xdisplay-ready
+      #   rm -f /tmp/.xdisplay-ready
 
-    #   pkill -f "Xwayland $${DISPLAY}" 2>/dev/null || true
-    #   pkill -f "weston.*$${WAYLAND_DISPLAY_NAME}" 2>/dev/null || true
+      #   pkill -f "Xwayland $${DISPLAY}" 2>/dev/null || true
+      #   pkill -f "weston.*$${WAYLAND_DISPLAY_NAME}" 2>/dev/null || true
 
-    #   rm -f "/tmp/.X11-unix/X$${DISPLAY#*:}"
-    #   rm -f "/tmp/.X$${DISPLAY#*:}-lock"
+      #   rm -f "/tmp/.X11-unix/X$${DISPLAY#*:}"
+      #   rm -f "/tmp/.X$${DISPLAY#*:}-lock"
 
-    #   rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}"
-    #   rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}.lock"
+      #   rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}"
+      #   rm -f "$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY_NAME}.lock"
 
-    #   echo "🧼 Cleaning stale Desktop-X runtime state... Done
+      #   echo "🧼 Cleaning stale Desktop-X runtime state... Done
 
-    #   # 🧼 Cleaning stale Docker runtime state..."
+      #   # 🧼 Cleaning stale Docker runtime state..."
 
-    #   # rm -f /tmp/.dockerd-ready
+      #   # rm -f /tmp/.dockerd-ready
 
-    #   # echo "🧼 Cleaning stale Docker runtime state... Done
-    #   nestor-agent-start.sh
-    # '
+      #   # echo "🧼 Cleaning stale Docker runtime state... Done
+      #   nestor-agent-start.sh
+      # '

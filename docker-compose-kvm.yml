@@ -1,0 +1,6 @@
+services:
+  nestor:
+    devices:
+      - /dev/kvm:/dev/kvm
+    group_add:
+      - "${NESTOR_KVM_GID:?Set the numeric GID of /dev/kvm on the Docker host}"

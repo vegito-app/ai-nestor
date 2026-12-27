@@ -19,7 +19,14 @@ trap check_success EXIT
 echo "🚀 Starting Nestor installation..."
 
 container_data=${CONTAINER_DATA:-${PWD}/.containers/nestor}
-mkdir -p $container_data
+mkdir -p "$container_data"
+
+desktop_state="$container_data/desktop"
+if [[ "${NESTOR_DESKTOP_STATE:-auto}" == true ||
+      ( "${NESTOR_DESKTOP_STATE:-auto}" == auto && -d "$desktop_state" ) ]]; then
+    bash "${NESTOR_DIR:-$PWD}/desktop/install.sh" "$desktop_state" ||
+        echo "Desktop setup incomplete. Check the Nestor startup log before opening the apps." >&2
+fi
 
 NESTOR_LOGS_DIR=${NESTOR_LOGS_DIR:-${container_data}}/logs
 mkdir -p ${NESTOR_LOGS_DIR}

@@ -25,6 +25,17 @@ done
 if [[ -n "$gpu_override" && "$docker_compose" != *"$gpu_override"* ]]; then
     docker_compose+=" -f ${NESTOR_DIR}/$gpu_override"
 fi
+if [[ "${NESTOR_KVM:-false}" == true ]]; then
+    if [[ -z "${NESTOR_KVM_GID:-}" && -c /dev/kvm ]]; then
+        NESTOR_KVM_GID=$(stat -c %g /dev/kvm)
+    fi
+    [[ "${NESTOR_KVM_GID:-}" =~ ^[0-9]+$ ]] || {
+        echo "Set NESTOR_KVM_GID to the KVM device group on the Docker host" >&2
+        exit 2
+    }
+    export NESTOR_KVM_GID
+    docker_compose+=" -f ${NESTOR_DIR}/docker-compose-kvm.yml"
+fi
 if [[ "${1:-}" == --config ]]; then
     shift
     exec ${docker_compose} config "$@"
