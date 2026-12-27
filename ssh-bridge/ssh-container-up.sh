@@ -55,7 +55,7 @@ docker info --format '{{json .SecurityOptions}}' | grep -q 'name=rootless' || fa
 
 export NESTOR_SSH_BRIDGE_SCRIPTS="$scripts"
 validate_key_path
-export NESTOR_SSH_BRIDGE_IMAGE="${NESTOR_SSH_BRIDGE_IMAGE:-registry-public.vegito.app/vegito-app/vegito-docker-over-ssh-bridge:server-nodejs-v0.0.1}"
+export NESTOR_SSH_BRIDGE_IMAGE="${NESTOR_SSH_BRIDGE_IMAGE:-dbndev/ssh-bridge}"
 export VEGITO_DNS_SERVER="${VEGITO_DNS_SERVER:-}"
 compose() {
     docker compose --env-file /dev/null -p nestor-ssh-bridge \

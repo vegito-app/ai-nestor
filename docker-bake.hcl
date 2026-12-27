@@ -104,6 +104,7 @@ group "vegito-release" {
   targets = [
     "vegito-nestor",
     "vegito-nestor-lite",
+    "vegito-nestor-desktop",
   ]
 }
 
