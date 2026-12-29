@@ -8,6 +8,11 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ai-nestor-release-main
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   version-changelog:
     uses: vegito-app/local/.github/workflows/version-changelog.yml@v1.45.0
