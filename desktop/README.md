@@ -42,7 +42,25 @@ a root-owned private copy and skips installation if both apps are installed.
 Review the pins when changing builds. No packages or personal data belong
 in Git. Installation needs non-interactive sudo at container startup and
 available apt dependencies. NESTOR_DESKTOP_PACKAGES=false disables it.
-Check startup logs if either launcher is absent. No app is auto-launched.
+Check startup logs if either launcher is absent.
+
+## T3 Code at Xpra startup
+
+With an image containing the hook, Xpra starts T3 once per server, before
+any client connects. Set `NESTOR_T3_AUTOSTART` in Compose to choose a mode.
+
+* `desktop` (default) opens T3 Code graphically in Xpra when installed.
+* `false` disables the hook.
+* `cli` runs `~/.t3/bin/t3 serve` on 127.0.0.1:3773 without a
+  browser or systemd. The bundled launcher needs the desktop package.
+  If absent or its help probe fails, the hook tries `t3code` instead.
+  A server failure after launch never triggers a second launch.
+
+Both modes require the restored profiles and a non-root desktop session.
+The hook skips an existing T3 process for that user. Stop the server before
+switching modes. CLI pairing output is discarded. Connect recovery needs
+the linked writable profile and its confirmed origin. The sanitized seed
+alone requires relinking. No login or pairing command runs automatically.
 
 ## Host configuration
 

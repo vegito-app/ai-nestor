@@ -61,7 +61,8 @@ COPY --chown=${uid}:${gid} container-entrypoint.sh /usr/local/bin/nestor-entrypo
 RUN chmod +x /usr/local/bin/nestor-entrypoint.sh 
 
 COPY --chown=${uid}:${gid} container-agent-start.sh /usr/local/bin/nestor-agent-start.sh
-RUN chmod +x /usr/local/bin/nestor-agent-start.sh
+COPY --chown=${uid}:${gid} desktop/t3-autostart.sh /usr/local/bin/nestor-t3-autostart
+RUN chmod +x /usr/local/bin/nestor-agent-start.sh /usr/local/bin/nestor-t3-autostart
 
 COPY --chown=${uid}:${gid} container-install.sh /usr/local/bin/nestor-container-install.sh
 RUN chmod +x /usr/local/bin/nestor-container-install.sh

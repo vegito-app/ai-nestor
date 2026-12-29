@@ -34,10 +34,12 @@ bash desktop/install.sh "$state"
 grep -qx changed "$state/profiles/.config/Codex/Preferences"
 grep -qx initial "$state/seed/.config/Codex/Preferences"
 export NESTOR_DIR="$PWD" NESTOR_GPU_MODE=none VERSION=test ENV_FILE=/dev/null
+bash desktop/test-t3-autostart.sh
 for mode in true false; do
-    NESTOR_KVM=$mode NESTOR_KVM_GID=123 bash docker-compose-up.sh --config --format json |
+    NESTOR_T3_AUTOSTART=cli NESTOR_KVM=$mode NESTOR_KVM_GID=123 bash docker-compose-up.sh --config --format json |
         python3 -c 'import json,sys
 s=json.load(sys.stdin)["services"]["nestor"]
+assert s["environment"]["NESTOR_T3_AUTOSTART"] == "cli"
 assert s["environment"]["VEGITO_DOCKER_SOCKET"] == "/run/user/1000/docker.sock"
 assert ("123" in s.get("group_add", [])) == (sys.argv[1]=="true")
 assert any(d["target"]=="/dev/kvm" for d in s.get("devices", [])) == (sys.argv[1]=="true")' "$mode"
@@ -45,13 +47,14 @@ done
 
 # A clean deployment uses the published image. Desktop remains opt-in.
 for image in "" ai-nestor-local:desktop; do
-    env -u NESTOR_PUBLIC_REPOSITORY -u NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME \
+    env -u NESTOR_T3_AUTOSTART -u NESTOR_PUBLIC_REPOSITORY -u NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME \
         -u NESTOR_TESTS_IMAGE_LATEST -u NESTOR_TESTS_IMAGE_VERSION \
         NESTOR_IMAGE_VERSION="$image" docker compose --env-file /dev/null \
         -f docker-compose.yml -f docker-compose-dev.yml config --format json |
     python3 -c '
 import json, sys
 s = json.load(sys.stdin)["services"]
+assert s["nestor"]["environment"]["NESTOR_T3_AUTOSTART"] == "desktop"
 registry = "registry-public.vegito.app/vegito-app"
 assert s["nestor"]["image"] == (sys.argv[1] or registry + "/vegito-ai-nestor:nestor-test")
 assert s["robotframework"]["image"] == registry + "/vegito-ai-nestor:nestor-latest"

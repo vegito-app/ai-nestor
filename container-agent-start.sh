@@ -96,7 +96,15 @@ if [[ "$mode" == full ]]; then
     rm -f "$ready"
     if [[ "${HERMES_DESKTOP:-false}" == true ]]; then
         rm -f /tmp/.xdisplay-ready
-        desktop-x-start.sh &
+        (
+            # Xpra runs --start once per server with the session display and D-Bus.
+            if [[ ${DISPLAY_MODE:-xpra} == xpra && ${NESTOR_T3_AUTOSTART:-desktop} != false &&
+                  ${NESTOR_DESKTOP_STATE:-auto} != false ]]; then
+                export NESTOR_T3_PROFILES="${CONTAINER_DATA:-$PWD/.containers/nestor}/desktop/profiles"
+                export XPRA_ARGS="${XPRA_ARGS:+$XPRA_ARGS }--start=/usr/local/bin/nestor-t3-autostart"
+            fi
+            exec desktop-x-start.sh
+        ) &
         track "$!" Desktop-X
         await_service Desktop-X 120 test -f /tmp/.xdisplay-ready
     fi
