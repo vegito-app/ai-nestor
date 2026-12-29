@@ -135,15 +135,21 @@ mkdir -p ~/.bashrc.d
 
 nestor_home=${NESTOR_DIR:-${PWD}}
 
+# Keep an existing legacy key store only when the canonical file is absent.
+bridge_cache="$nestor_home/.containers/project"
+if [[ ! -e "$bridge_cache/ssh/authorized_keys" && ! -L "$bridge_cache/ssh/authorized_keys" &&
+      -s "$container_data/project/ssh/authorized_keys" ]]; then
+    bridge_cache="$container_data/project"
+fi
 if [[ "${NESTOR_SSH_BRIDGE:-false}" == true ]]; then
-    NESTOR_SSH_BRIDGE_CACHE="$container_data" bash "$nestor_home/ssh-bridge/ssh-container-up.sh" install ||
+    NESTOR_SSH_BRIDGE_CACHE="$bridge_cache" bash "$nestor_home/ssh-bridge/ssh-container-up.sh" install ||
         echo "SSH Bridge dependency installation failed; continuing without it" >&2
 fi
 
 cat <<EOF > ~/.bashrc.d/90-nestor.sh
 # Environment variables
-export NESTOR_HOME=${nestor_home}
-export NESTOR_SSH_BRIDGE_CACHE=${container_data}
+export NESTOR_HOME=$(printf %q "$nestor_home")
+export NESTOR_SSH_BRIDGE_CACHE=$(printf %q "$bridge_cache")
 export NESTOR_LOGS=${NESTOR_LOGS_PATH}
 export HERMES_WEBUI_WORKTREE=${hermes_webui_worktree}
 export HERMES_HOME="$(realpath "$HOME/.hermes")"

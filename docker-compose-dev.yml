@@ -13,8 +13,8 @@ services:
       VEGITO_DOCKER_CACHE_REPOSITORY:
       ENABLE_LOCAL_CACHE:
       USE_REGISTRY_CACHE:
-      NESTOR_GPU_MODE:
-      # CDI: provision must be done on docker host. Cannot be done inside a container.
+      NESTOR_GPU_MODE: # CDI: provision must be done on docker host. Cannot be done inside a container.
+
       NESTOR_CDI_PROVISION: false
     networks:
       dev:
@@ -54,7 +54,7 @@ services:
       - ${DNS_SERVER:-10.5.5.7}
 
   robotframework:
-    image: ${NESTOR_TESTS_IMAGE_LATEST:-${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME}:nestor-latest}
+    image: ${NESTOR_TESTS_IMAGE_LATEST:-${NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME:-${NESTOR_PUBLIC_REPOSITORY:-registry-public.vegito.app/vegito-app}/vegito-ai-nestor}:nestor-latest}
     environment:
       LOCAL_ROBOTFRAMEWORK_TESTS_DIR: ${PWD}/server/tests
       LOCAL_ROBOTFRAMEWORK_TESTS_OUTPUT_DIR: ${PWD}/server/tests/output
@@ -64,7 +64,7 @@ services:
 
   nestor-tests:
     tty: true
-    image: ${NESTOR_TESTS_IMAGE_VERSION:-${NESTOR_PUBLIC_REPOSITORY}/ai-nestor:tests-latest}
+    image: ${NESTOR_TESTS_IMAGE_VERSION:-${NESTOR_PUBLIC_REPOSITORY:-registry-public.vegito.app/vegito-app}/ai-nestor:tests-latest}
     environment:
       LOCAL_ROBOTFRAMEWORK_TESTS_DIR: ${PWD}/tests
       LOCAL_WORKSPACE: ${PWD}

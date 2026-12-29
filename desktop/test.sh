@@ -42,4 +42,20 @@ assert s["environment"]["VEGITO_DOCKER_SOCKET"] == "/run/user/1000/docker.sock"
 assert ("123" in s.get("group_add", [])) == (sys.argv[1]=="true")
 assert any(d["target"]=="/dev/kvm" for d in s.get("devices", [])) == (sys.argv[1]=="true")' "$mode"
 done
+
+# A clean deployment uses the published image. Desktop remains opt-in.
+for image in "" ai-nestor-local:desktop; do
+    env -u NESTOR_PUBLIC_REPOSITORY -u NESTOR_DOCKER_PUBLIC_IMAGES_BASE_NAME \
+        -u NESTOR_TESTS_IMAGE_LATEST -u NESTOR_TESTS_IMAGE_VERSION \
+        NESTOR_IMAGE_VERSION="$image" docker compose --env-file /dev/null \
+        -f docker-compose.yml -f docker-compose-dev.yml config --format json |
+    python3 -c '
+import json, sys
+s = json.load(sys.stdin)["services"]
+registry = "registry-public.vegito.app/vegito-app"
+assert s["nestor"]["image"] == (sys.argv[1] or registry + "/vegito-ai-nestor:nestor-test")
+assert s["robotframework"]["image"] == registry + "/vegito-ai-nestor:nestor-latest"
+assert s["nestor-tests"]["image"] == registry + "/ai-nestor:tests-latest"
+' "$image"
+done
 echo 'Desktop persistence and Compose checks passed'

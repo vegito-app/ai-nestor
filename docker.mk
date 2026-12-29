@@ -150,3 +150,8 @@ vegito-docker-buildx-images-release-ci:
 	@$(VEGITO_DOCKER_BUILDX_BAKE) --print $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)-ci
 	@$(VEGITO_DOCKER_BUILDX_BAKE) --push $(VEGITO_DOCKER_IMAGES_RELEASE_TARGET)-ci
 .PHONY: vegito-docker-buildx-images-release-ci
+
+vegito-docker-nestor-desktop-images-release:
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --print vegito-nestor-desktop
+	@$(VEGITO_DOCKER_BUILDX_BAKE) --load vegito-nestor-desktop
+.PHONY: vegito-docker-nestor-desktop-images-release

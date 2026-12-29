@@ -339,3 +339,14 @@ target "vegito-nestor-lite-latest-ci" {
 
   platforms = platforms
 }
+
+# Private amd64 workstation. Keep out of the public release groups.
+target "vegito-nestor-desktop" {
+  inherits = ["vegito-nestor-base"]
+  target = "nestor-desktop"
+  platforms = ["linux/amd64"]
+  contexts = {
+    desktop-debs = "${NESTOR_DIR}/.containers/nestor/desktop/packages"
+  }
+  tags = ["ai-nestor-local:desktop"]
+}

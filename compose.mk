@@ -6,6 +6,7 @@ export NESTOR_SSH_BRIDGE ?= false
 
 ifeq ($(NESTOR_SSH_BRIDGE),true)
 ifeq ($(findstring ssh-bridge/docker-compose.host.yml,$(NESTOR_DOCKER_COMPOSE)),)
+export NESTOR_SSH_BRIDGE_IMAGE ?= $(VEGITO_DOCKER_PUBLIC_REPOSITORY)/vegito-docker-over-ssh-bridge:server-nodejs-v0.0.2
 NESTOR_DOCKER_COMPOSE += -f $(CURDIR)/ssh-bridge/docker-compose.host.yml
 endif
 endif

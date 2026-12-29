@@ -48,7 +48,7 @@ for bin in t3 codex; do
 done
 
 # Only install the specific local archives selected by the operator.
-# Verify a root-owned copy before giving it to apt, never a mutable bind path.
+# Verify a root-owned copy before giving it to dpkg, never a mutable bind path.
 [[ "${NESTOR_DESKTOP_PACKAGES:-true}" == true && -d "$root/packages" ]] || exit 0
 [[ "$(dpkg --print-architecture)" == amd64 ]] || exit 0
 installed() {
@@ -70,6 +70,6 @@ sudo -n bash -eu -c '
         [[ -f "$file" && ! -L "$file" ]] || exit 1
         echo "$hash  $file" | sha256sum -c -
     done
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-remove --no-download \
-        --no-install-recommends "$dir"/*.deb
+    DEBIAN_FRONTEND=noninteractive dpkg --install "$dir"/*.deb
+    apt-get check
 ' bash "$root/packages" < "$manifest"

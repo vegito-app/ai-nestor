@@ -6,8 +6,9 @@ services:
     init: true
     restart: "on-failure:3"
     working_dir: ${PWD}
-    entrypoint: ["/bin/bash", "${NESTOR_SSH_BRIDGE_SCRIPTS:-${PWD}/ssh-bridge}/ssh-container-start.sh"]
+    entrypoint: [ "/bin/bash", "${NESTOR_SSH_BRIDGE_SCRIPTS:-${PWD}/ssh-bridge}/ssh-container-start.sh" ]
     command: []
+    env_file: !reset []
     ports: !override
       - "0.0.0.0:${NESTOR_SSH_BRIDGE_PORT:-22022}:22"
     devices: !reset []
@@ -18,25 +19,25 @@ services:
       - type: bind
         source: ${NESTOR_SSH_BRIDGE_SOCKET:?}
         target: /var/run/docker.sock
-        bind: {create_host_path: false}
+        bind: { create_host_path: false }
       - type: bind
         source: /workspaces
         target: /workspaces
-        bind: {create_host_path: false}
+        bind: { create_host_path: false }
       - ${LOCAL_WORKSPACE:-${PWD}}:${PWD}:cached
       - type: bind
         source: ${NESTOR_SSH_BRIDGE_SCRIPTS:-${PWD}/ssh-bridge}
         target: ${NESTOR_SSH_BRIDGE_SCRIPTS:-${PWD}/ssh-bridge}
         read_only: true
-        bind: {create_host_path: false}
+        bind: { create_host_path: false }
       - type: bind
         source: ${NESTOR_SSH_BRIDGE_AUTHORIZED_KEYS:?}
         target: /run/agent-keys
         read_only: true
-        bind: {create_host_path: false}
+        bind: { create_host_path: false }
       - hostkeys:/var/lib/bridge-keys
     healthcheck:
-      test: ["CMD-SHELL", "nc -z 127.0.0.1 22 && docker info >/dev/null"]
+      test: [ "CMD-SHELL", "nc -z 127.0.0.1 22 && docker info >/dev/null" ]
       interval: 15s
       timeout: 8s
       start_period: 10s

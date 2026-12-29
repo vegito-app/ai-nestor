@@ -19,7 +19,7 @@ RUN --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root
     --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-build,target=${go_cache},sharing=locked,uid=${uid},gid=${gid} \
     cd nestor && go install -v 
 
-FROM debian
+FROM debian AS nestor-runtime
 ARG debian_version=bookworm
 ARG TARGETPLATFORM
 
@@ -42,6 +42,20 @@ RUN usermod -l ${non_root_user} ${NON_ROOT_USER} \
 USER ${non_root_user}
 
 ENV NON_ROOT_USER=${non_root_user}
+
+# Build once in the shared runtime, before copying frequently changing scripts.
+# Some base images provision Hermes only at first boot.
+ARG NESTOR_PREBUILD_WEBAPP=true
+RUN set -eu; \
+    agent="${HERMES_WEBUI_AGENT_DIR:-$HOME/hermes}"; \
+    export PATH="$agent/.venv/bin:$HOME/.local/bin:$PATH"; \
+    if [ "$NESTOR_PREBUILD_WEBAPP" = true ] && command -v hermes >/dev/null 2>&1; then \
+        build_home=$(mktemp -d); trap 'rm -rf "$build_home"' EXIT; \
+        HERMES_HOME="$build_home" hermes webapp --build-only; \
+        test -s "${HERMES_WEBAPP_DIST:-$agent/apps/desktop/dist-webapp}/index.html"; \
+    else \
+        echo "Hermes Webapp deferred to startup (disabled or CLI unavailable)"; \
+    fi
 
 COPY --chown=${uid}:${gid} container-entrypoint.sh /usr/local/bin/nestor-entrypoint.sh
 RUN chmod +x /usr/local/bin/nestor-entrypoint.sh 
@@ -70,3 +84,25 @@ WORKDIR /home/debian
 
 HEALTHCHECK CMD /usr/local/bin/nestor-container-healthcheck.sh
 WORKDIR /workspaces/ai
+
+# Private lab image only. Never copy the desktop state or package cache.
+FROM nestor-runtime AS nestor-desktop
+USER root
+RUN --network=none --mount=type=bind,from=desktop-debs,target=/mnt/debs \
+    --mount=type=bind,source=desktop/packages.sha256,target=/tmp/desktop.sha256 \
+    set -eu; cd /mnt/debs; \
+    test "$(dpkg --print-architecture)" = amd64; \
+    sha256sum --strict -c /tmp/desktop.sha256; \
+    set --; \
+    while read -r hash file; do \
+        case "$file" in ""|*/*|*[!A-Za-z0-9._+-]*) exit 1 ;; esac; \
+        set -- "$@" "/mnt/debs/$file"; \
+    done < /tmp/desktop.sha256; \
+    DEBIAN_FRONTEND=noninteractive dpkg --install "$@"; \
+    apt-get check; \
+    for app in chatgpt t3code; do \
+        test "$(dpkg-query -W -f='${Status}' "$app")" = 'install ok installed'; \
+    done
+USER ${non_root_user}
+
+FROM nestor-runtime AS nestor

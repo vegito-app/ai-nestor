@@ -161,8 +161,14 @@ if [[ "$mode" == full ]]; then
     # Apply the explicitly selected auth plugin before the gateway starts.
     /usr/local/bin/nestor-webapp-auth.sh
 
-    # Build the renderer without starting another gateway.
-    hermes webapp --build-only
+    # Reuse the image renderer. Keep a fallback for older images and updates.
+    webapp_dist=${HERMES_WEBAPP_DIST:-$agent_dir/apps/desktop/dist-webapp}
+    if [[ "${NESTOR_WEBAPP_REBUILD:-false}" == true ||
+          ! -s "$webapp_dist/index.html" || -e "$webapp_dist/.hermes-stale" ]]; then
+        hermes webapp --build-only
+    else
+        echo "Using prebuilt Hermes Webapp: $webapp_dist"
+    fi
 
     # The gateway is the long-running supervised process.
     hermes gateway run &

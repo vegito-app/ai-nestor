@@ -879,7 +879,7 @@ absolute path inside Nestor to use an independent checkout, and
 `NESTOR_SSH_BRIDGE_REPO` to an authenticated Git URL if necessary.
 
 Before deploying, provision the agent's **public** key in the instance-local
-`.containers/nestor/ssh-bridge/authorized_keys` file in the Nestor workspace
+`.containers/project/ssh/authorized_keys` file in the Nestor workspace
 on the lab host. This file is separate from
 the generic bridge checkout; the latter's `authorized_keys` is never read,
 copied or modified. Installation creates an empty file if absent and
@@ -890,22 +890,23 @@ For example, from the AI Nestor workspace as its owner:
 
 ```sh
 umask 077
-mkdir -p .containers/nestor/ssh-bridge
-touch .containers/nestor/ssh-bridge/authorized_keys
+mkdir -p .containers/project/ssh
+touch .containers/project/ssh/authorized_keys
 # Append the intended public key (one line), not the private key.
 ```
 
-If using a custom `CONTAINER_DATA`, provision the key file under the
-corresponding `ssh-bridge/` directory instead. Restart the optional bridge
-after changing its authorization file; the startup copies it into
-namespace root's SSH configuration.
+The bridge uses `.containers/project/ssh`. If its authorization file is absent,
+installation keeps using a populated legacy `$CONTAINER_DATA/project/ssh/authorized_keys`
+(default `.containers/nestor/project/ssh/authorized_keys`). No keys are copied.
+An empty canonical file disables access even when legacy keys remain.
+Restart the bridge after changing its authorization file. Startup copies
+the file into the SSH configuration of the container's root user.
 
 Deploy on pc-vanves, using the existing Make targets:
 
 ```sh
-# Set the host bind address to a private VPN/interface IP if the client must
-# connect directly. Default is host loopback only.
-make NESTOR_SSH_BRIDGE=true nestor-container-config-show
+# The default bind address is 10.6.6.2. Override it for other hosts.
+make NESTOR_SSH_BRIDGE=true nestor-container-config-check
 make NESTOR_SSH_BRIDGE=true server-rebuild
 ```
 
@@ -913,17 +914,17 @@ The startup and installation scripts are baked into the Nestor image; build
 or pull the updated image before the first deployment. Use the same options
 on subsequent deployments. Set
 `NESTOR_SSH_BRIDGE_BIND` to the intended private IP, and optionally
-`NESTOR_SSH_BRIDGE_HOST_PORT` (default 22022). An externally reachable
+`NESTOR_SSH_BRIDGE_HOST_PORT` (default 22023). An externally reachable
 binding should be restricted to the intended network. With host loopback,
 use an existing authorized SSH forward to pc-vanves. The service inside
 Nestor listens on its container interface to support the outer port mapping.
 No Docker TCP port is published by the bridge.
 
-From Nestor, verify:
+From the AI Nestor workspace inside Nestor, verify:
 
 ```sh
-bash "$NESTOR_HOME/ssh-bridge/ssh-container-up.sh" check
-bash "$NESTOR_HOME/ssh-bridge/ssh-container-up.sh" logs
+bash "${NESTOR_DIR:-$PWD}/ssh-bridge/ssh-container-up.sh" check
+bash "${NESTOR_DIR:-$PWD}/ssh-bridge/ssh-container-up.sh" logs
 ```
 
 The preflight starts a disposable container with no mounts or devices. If
@@ -935,7 +936,7 @@ Compare the Ed25519 host fingerprint printed on successful startup before
 accepting the SSH host key. Authenticate as `root` in the nested namespace:
 
 ```sh
-ssh -i ~/.ssh/ai-nestor-bridge -p 22022 root@NESTOR_PRIVATE_ADDRESS
+ssh -i ~/.ssh/ai-nestor-bridge -p 22023 root@NESTOR_PRIVATE_ADDRESS
 docker info --format '{{.ID}}'
 ```
 

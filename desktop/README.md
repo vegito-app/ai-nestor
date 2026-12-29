@@ -89,3 +89,28 @@ adb shell getprop sys.boot_completed and /tmp/.android-avd-ready.
 
 Run bash desktop/test.sh to test the profile lifecycle and Compose renders
 with and without KVM using an isolated temporary home.
+
+## Local amd64 image with ChatGPT and T3 Code
+
+From the repository root, use the same registry variables as the full
+Nestor build. Populate the offline cache described above first.
+
+```sh
+docker buildx bake -f docker-bake.hcl --load vegito-nestor-desktop
+docker run --rm --entrypoint dpkg-query ai-nestor-local:desktop -W chatgpt t3code
+```
+
+For the next planned recreation, add these environment settings to the
+usual launch command, keeping the existing SSH, KVM and GPU options.
+
+```sh
+export NESTOR_IMAGE_VERSION=ai-nestor-local:desktop
+export NESTOR_DESKTOP_STATE=true
+export NESTOR_DESKTOP_PACKAGES=false
+```
+
+Keep NESTOR_CONTAINER_INSTALL enabled for profile linking. The builder
+mounts only the packages directory and verifies the manifest offline.
+Profiles remain in .containers/nestor/desktop on the host. A fresh login
+or relay pairing may still be necessary. Rebuild after changing packages.
+The desktop tag is local and excluded from public CI and Lite targets.
