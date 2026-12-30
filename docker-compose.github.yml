@@ -1,0 +1,10 @@
+# Optional overlay. Never mount the issuer input or the collector directory.
+services:
+  nestor:
+    volumes:
+      - type: bind
+        source: ${NESTOR_GITHUB_DIR:?Set the developer lease directory}
+        target: /run/ai-nestor-github
+        read_only: true
+        bind:
+          create_host_path: false
