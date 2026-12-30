@@ -17,7 +17,7 @@ ENV CGO_ENABLED=0
 
 RUN --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-pkg,target=${go_pkg},sharing=locked,uid=${uid},gid=${gid} \
     --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-build,target=${go_cache},sharing=locked,uid=${uid},gid=${gid} \
-    cd nestor && go install -v 
+    cd nestor && go install -v . ./cmd/nestor-github
 
 FROM debian AS nestor-runtime
 ARG debian_version=bookworm
@@ -77,6 +77,7 @@ COPY --chown=${uid}:${gid} container-healthcheck.sh /usr/local/bin/nestor-contai
 RUN chmod +x /usr/local/bin/nestor-container-healthcheck.sh
 
 COPY --from=go-build /home/debian/go/bin/nestor /usr/local/bin/ai-nestor
+COPY --from=go-build /home/debian/go/bin/nestor-github /usr/local/bin/nestor-github
 
 ENTRYPOINT ["tini", "--", "nestor-entrypoint.sh"]
 CMD ["nestor-agent-start.sh"]

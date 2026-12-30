@@ -959,3 +959,8 @@ bash ssh-bridge/tests/config.sh /path/to/docker-over-ssh-bridge
 ```
 Decode and verify the rendered config before deploying. Real runc, SSH and
 socket access require the Linux host and must be tested separately.
+
+## GitHub Apps
+
+See the [GitHub App setup and rotation guide](github-apps/README.md) for
+the opt-in HTTPS helper, scoped gh commands and independent metrics issuer.
