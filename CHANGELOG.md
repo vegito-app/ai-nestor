@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.11](https://github.com/vegito-app/ai-nestor/compare/v0.0.10...v0.0.11) (2026-12-31)
+
+
+### Features
+
+* **nestor-github:** isolate issuers and scope the pilot Git helper ([7f7bbde](https://github.com/vegito-app/ai-nestor/commit/7f7bbde8c3ff0e6ed9e3ba4d3277d60fa42a7391))
+
 ### [0.0.10](https://github.com/vegito-app/ai-nestor/compare/v0.0.9...v0.0.10) (2026-12-31)
 
 
