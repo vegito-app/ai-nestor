@@ -115,16 +115,7 @@ group "vegito-release-ci" {
   ]
 }
 
-variable "NESTOR_GITHUB_NETRC" {
-  default = null
-}
-
-target "nestor-build-auth" {
-  secret = NESTOR_GITHUB_NETRC != null ? [{ id = "github_netrc", src = NESTOR_GITHUB_NETRC }] : []
-}
-
 target "vegito-nestor-base" {
-  inherits = ["nestor-build-auth"]
   context = NESTOR_DIR
   args = {
     debian_version = "trixie"
@@ -246,7 +237,6 @@ variable "VEGITO_DOCKER_NESTOR_LITE_DEBIAN_CONTEXT" {
 }
 
 target "vegito-nestor-lite-base" {
-  inherits = ["nestor-build-auth"]
   contexts = {
     debian = VEGITO_DOCKER_NESTOR_LITE_DEBIAN_CONTEXT
     golang = VEGITO_DOCKER_NESTOR_GOLANG_CONTEXT
