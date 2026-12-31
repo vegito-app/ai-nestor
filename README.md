@@ -962,5 +962,4 @@ socket access require the Linux host and must be tested separately.
 
 ## GitHub Apps
 
-See the [GitHub App setup and rotation guide](github-apps/README.md) for
-the opt-in HTTPS helper, scoped gh commands and independent metrics issuer.
+See the [Nestor build and Git credential helper guide](github-apps/README.md).
