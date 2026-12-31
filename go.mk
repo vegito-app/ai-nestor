@@ -56,10 +56,3 @@ $(AI_NESTOR_GO_MODULES:%=nestor-go-%-mod-vendor):
 $(AI_NESTOR_GO_MODULES:%=nestor-go-%-mod-vendor-rm):
 	@rm -rf $(@:nestor-go-%-mod-vendor-rm=%)/vendor
 .PHONY: $(AI_NESTOR_GO_MODULES:%=nestor-go-%-mod-vendor-rm) 
-
-.PHONY: nestor-github-test nestor-github-build
-nestor-github-test:
-	go test ./nestor/cmd/nestor-github
-
-nestor-github-build:
-	CGO_ENABLED=0 go build -trimpath -o $(CURDIR)/nestor-github ./nestor/cmd/nestor-github

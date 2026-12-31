@@ -1,4 +1,4 @@
-# Optional overlay. Never mount the issuer input or the collector directory.
+# Optional Nestor lease only. Never mount issuer inputs.
 services:
   nestor:
     environment:
