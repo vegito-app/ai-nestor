@@ -1,5 +1,8 @@
 # GitHub Apps de Nestor et de Mission Control
 
+**Lab déjà provisionné** — suivre le [mode opératoire Compose](LAB.md).
+Ne pas recréer les Apps ni réécrire les entrées KV.
+
 Ce guide décrit une activation future par les administrateurs. Les tests
 locaux n'ont besoin ni de Vault ni de compte GitHub. Les deux émetteurs
 doivent tourner dans des contextes de confiance distincts, hors du poste
@@ -24,19 +27,17 @@ la matrice suivante. Metadata read est automatique.
 | Issues, Workflows et tout le reste | None | None |
 
 Dans chaque App, relever **App ID** dans General. Dans Install App choisir
-vegito-app puis **Only select repositories**. Relever **Installation ID**
+vegito-app puis le périmètre indiqué ci-dessous. Relever **Installation ID**
 dans l'URL de configuration de cette installation, après `/installations/`.
 Ne pas intervertir ces deux nombres ni les deux Apps.
 
-- Développeur, seulement `production-lab` pour la branche staging, les PR et
+- Développeur, **Only select repositories**, seulement `production-lab` pour la branche staging, les PR et
   la lecture des checks. Ne pas contourner les protections de branches.
   L'intégration ne permet pas de publier des modifications de workflows GitHub.
   Aucun besoin identifié pour Issues ou Workflows write. Une telle évolution
   exigerait une revue distincte du code, des permissions et de l'installation.
-- Collecteur, seulement les dépôts dont les tuiles sont voulues. Pilote proposé
-  sur `metrics` qui a un workflow nommé Vegito Release. Faire approuver la liste
-  finale. Reprendre les mêmes noms courts dans REPOSITORIES. Ne pas déduire
-  de la présence du subtree que tous les dépôts doivent être suivis.
+- Collecteur, **All repositories** de vegito-app en lecture seule.
+  Une liste explicite réduit ce périmètre.
 
 Références GitHub sur [l'enregistrement](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app),
 [la signature](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-json-web-token-jwt-for-a-github-app)
@@ -104,40 +105,19 @@ VAULT_ADDR=https://vault.example.invalid
 REPOSITORIES=production-lab
 ```
 
-Pour metrics-collector utiliser `REPOSITORIES=metrics` pour le pilote ou une
+Pour metrics-collector, une variable absente ou vide couvre toute l’installation. Pour restreindre le périmètre, utiliser `REPOSITORIES=metrics` ou une
 liste approuvée séparée par des espaces. Aucun joker. Le profil développeur
 ne prend que production-lab.
 
 Exemple de bootstrap local **à exécuter manuellement** avec l'identité
-d'administration habilitée sur l'hôte de confiance. Préparer PROFILE et ROLE
-au préalable. ROLE vaut normalement PROFILE. Le compte du service doit pouvoir
+d'administration habilitée sur l'hôte de confiance. Préparer PROFILE au préalable. Le script suppose ROLE égal à PROFILE. Le compte du service doit pouvoir
 lire les fichiers. Utiliser un canal d'injection protégé (par exemple réponse
 Vault enveloppée à usage unique) si l'administrateur est sur un autre hôte.
 Ne jamais envoyer le SecretID sur une messagerie. Exécuter dans un sous-shell
 protégé, redirections déjà en place, sans journalisation des sorties.
 
 ```sh
-(
-  set +x
-  set -eu
-  umask 077
-  case "$PROFILE" in ai-nestor|metrics-collector) ;; *) exit 1 ;; esac
-  case "$ROLE" in ''|*[!a-zA-Z0-9_-]*) exit 1 ;; esac
-  input="/run/github-input-$PROFILE"
-  output="/run/github-output-$PROFILE"
-  account="github-$PROFILE"
-  test "$(stat -f -c %T /run)" = tmpfs
-  install -d -m 0700 -o "$account" "$input" "$output"
-  tmp=$(mktemp -d "$input/.rotate.XXXXXXXX")
-  trap 'rm -f "$tmp/role_id" "$tmp/secret_id"; rmdir "$tmp"' EXIT
-  vault read -field=role_id "auth/approle/role/$ROLE/role-id" > "$tmp/role_id"
-  vault write -field=secret_id -f "auth/approle/role/$ROLE/secret-id" > "$tmp/secret_id"
-  for name in role_id secret_id; do
-    test -s "$tmp/$name"
-    chown "$account" "$tmp/$name"
-    mv -f "$tmp/$name" "$input/$name"
-  done
-)
+bash github-apps/bootstrap.sh "$PROFILE"
 ```
 
 Conserver les accessors de révocation côté administrateur par la procédure
@@ -151,7 +131,7 @@ Voir [AppRole](https://developer.hashicorp.com/vault/docs/auth/approle).
 
 L'émetteur lit son unique entrée KV avec un jeton Vault valable pour une
 requête. Il signe en mémoire un JWT RS256 (iat −60 s, exp +540 s), demande
-explicitement la liste des dépôts et les permissions, vérifie les droits
+les permissions explicites et, si fournie, la liste des dépôts, vérifie les droits
 retournés et remplace atomiquement `installation.json` en 0600 dans
 `/run/github-output-<profil>`. Le fichier contient uniquement le profil,
 le jeton court et expires_at. Renouvellement cinq minutes avant expiration,

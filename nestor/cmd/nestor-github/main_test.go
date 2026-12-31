@@ -56,10 +56,16 @@ func TestIssue(t *testing.T) {
 		t.Fatal(err)
 	}
 	private := pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)})
-	for _, role := range []string{developer, collector} {
+	for _, tc := range []struct {
+		role  string
+		repos []string
+	}{
+		{developer, []string{project}}, {collector, []string{"metrics"}}, {collector, nil},
+	} {
+		role := tc.role
 		t.Run(role, func(t *testing.T) {
 			now := time.Now().UTC().Truncate(time.Second)
-			s := issuer{role: role, credentials: t.TempDir(), dir: t.TempDir(), repos: []string{project}}
+			s := issuer{role: role, credentials: t.TempDir(), dir: t.TempDir(), repos: tc.repos}
 			for _, name := range []string{"role_id", "secret_id"} {
 				if err := os.WriteFile(filepath.Join(s.credentials, name), []byte("mock-"+name), 0600); err != nil {
 					t.Fatal(err)
@@ -88,20 +94,28 @@ func TestIssue(t *testing.T) {
 				case "POST /app/installations/456/access_tokens":
 					checkJWT(t, r.Header.Get("Authorization"), &key.PublicKey, now)
 					var in struct {
-						Repositories []string
+						Repositories json.RawMessage
 						Permissions  map[string]string
 					}
 					want := map[string]string{"actions": "read", "contents": "read"}
 					if role == developer {
 						want = map[string]string{"actions": "read", "checks": "read", "contents": "write", "pull_requests": "write"}
 					}
-					if json.NewDecoder(r.Body).Decode(&in) != nil || !reflect.DeepEqual(in.Repositories, []string{project}) || !reflect.DeepEqual(in.Permissions, want) {
+					var expectedRepos []byte
+					if tc.repos != nil {
+						expectedRepos, _ = json.Marshal(tc.repos)
+					}
+					if json.NewDecoder(r.Body).Decode(&in) != nil || !reflect.DeepEqual([]byte(in.Repositories), expectedRepos) || !reflect.DeepEqual(in.Permissions, want) {
 						t.Error("wrong scope")
 					}
 					w.WriteHeader(201)
 					want["metadata"] = "read"
 					if extra {
 						want["workflows"] = "write"
+						if role == collector {
+							want["contents"] = "write"
+							delete(want, "workflows")
+						}
 					}
 					json.NewEncoder(w).Encode(map[string]any{"token": "fake-installation", "expires_at": now.Add(time.Hour), "permissions": want})
 				default:
@@ -141,7 +155,7 @@ func TestIssue(t *testing.T) {
 			}
 			extra = true
 			if _, e := s.issue(now); e == nil {
-				t.Fatal("unexpected workflow write grant accepted")
+				t.Fatal("unexpected write grant accepted")
 			}
 
 			s.client.Transport = roundTrip(func(r *http.Request) (*http.Response, error) {
@@ -220,7 +234,7 @@ test "$GH_TOKEN" = replacement && test -z "$GH_DEBUG$GITHUB_TOKEN" && test "$*" 
 }
 
 func TestScope(t *testing.T) {
-	for _, s := range []issuer{{role: developer, repos: []string{"other"}}, {role: collector}, {role: collector, repos: []string{"*"}}, {role: "other"}} {
+	for _, s := range []issuer{{role: developer, repos: []string{"other"}}, {role: developer}, {role: collector, repos: []string{"*"}}, {role: "other"}} {
 		if _, err := s.permissions(); err == nil {
 			t.Fatal("unsafe scope")
 		}

@@ -126,9 +126,6 @@ func (s issuer) permissions() (map[string]string, error) {
 		p["pull_requests"] = "write"
 		p["checks"] = "read"
 	case collector:
-		if len(s.repos) == 0 {
-			return nil, errors.New("missing repository list")
-		}
 		for _, name := range s.repos {
 			if !repoName.MatchString(name) {
 				return nil, errors.New("invalid repository")
@@ -179,7 +176,11 @@ func (s issuer) issue(now time.Time) (lease, error) {
 	if err != nil {
 		return lease{}, errors.New("App signing failed")
 	}
-	body := map[string]any{"repositories": s.repos, "permissions": p}
+	body := map[string]any{"permissions": p}
+	// Only the collector can pass permissions() without an explicit scope.
+	if len(s.repos) != 0 {
+		body["repositories"] = s.repos
+	}
 	if s.request(s.github+"/app/installations/"+id.InstallationID+"/access_tokens", "Authorization", "Bearer "+jwt, body, &result) != nil ||
 		!valid(result.lease, now.Add(early)) || result.Expires.After(now.Add(65*time.Minute)) {
 		return lease{}, errors.New("installation token unavailable")

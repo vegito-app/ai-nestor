@@ -1,6 +1,14 @@
 # Optional overlay. Never mount the issuer input or the collector directory.
 services:
   nestor:
+    environment:
+      GIT_CONFIG_COUNT: "3"
+      GIT_CONFIG_KEY_0: credential.https://github.com/vegito-app/production-lab.git.helper
+      GIT_CONFIG_VALUE_0: ""
+      GIT_CONFIG_KEY_1: credential.https://github.com/vegito-app/production-lab.git.helper
+      GIT_CONFIG_VALUE_1: /usr/local/bin/nestor-github credential
+      GIT_CONFIG_KEY_2: credential.https://github.com.useHttpPath
+      GIT_CONFIG_VALUE_2: "true"
     volumes:
       - type: bind
         source: ${NESTOR_GITHUB_DIR:?Set the developer lease directory}
