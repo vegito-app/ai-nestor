@@ -21,9 +21,8 @@ RUN --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root
 
 RUN --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-pkg,target=${go_pkg},sharing=locked,uid=${uid},gid=${gid} \
     --mount=type=cache,id=vegito-debian-${TARGETPLATFORM}-${debian_version}-root-go-build,target=${go_cache},sharing=locked,uid=${uid},gid=${gid} \
-    export HOME=/run/secrets GOPRIVATE=github.com/vegito-app/* && \
-    go install github.com/vegito-app/github-app@e1b63c9115f7b54ac95689d23b3ebebab58f72c2 && \
-    go install github.com/vegito-app/vault-issuer@9244c7ffec360f9dd0ba9f461421299e0d7e604a
+    go install github.com/vegito-app/github-app@v0.0.1 && \
+    go install github.com/vegito-app/vault-issuer@v0.0.1
 
 FROM debian AS nestor-runtime
 ARG debian_version=bookworm
