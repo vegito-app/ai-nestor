@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.10](https://github.com/vegito-app/ai-nestor/compare/v0.0.9...v0.0.10) (2026-12-31)
+
+
+### Features
+
+* **devcontainer:** add initialization script and configure GPU mode ([e657da4](https://github.com/vegito-app/ai-nestor/commit/e657da44d1132aa5338ff55b13e6c5184c8a1f05))
+* **docker-compose:** update environment variables and fix paths in SSH bridge configuration ([90b8f20](https://github.com/vegito-app/ai-nestor/commit/90b8f20ed04ea6f9218befddc7516ac9f3ce797c))
+* **docker-compose:** update environment variables and fix paths in SSH bridge configuration ([2b27f85](https://github.com/vegito-app/ai-nestor/commit/2b27f8510aed633c67480694e77e29ee38d93d0b))
+* **docker:** add GitHub CLI installation to Dockerfile ([b94482f](https://github.com/vegito-app/ai-nestor/commit/b94482fbd0f6630c9646d8fbbaa470bdba2f4a36))
+* **github:** issue scoped installation tokens and add Git and gh helpers ([18c75db](https://github.com/vegito-app/ai-nestor/commit/18c75db4f3e3e153a9fc2a65ef2e33a8260c5838))
+* **nestor:** isolate the SSH bridge and add opt-in desktop builds ([27e1f37](https://github.com/vegito-app/ai-nestor/commit/27e1f37fb61948e6fa53780b9d15b71081f85546))
+* **nestor:** preserve desktop profiles, provision cached apps and expose optional KVM ([9169267](https://github.com/vegito-app/ai-nestor/commit/9169267ae6ba8c3cd7dddd57d183fd18bd58d9c9))
+* **nestor:** preserve desktop profiles, provision cached apps and expose optional KVM ([1253e3c](https://github.com/vegito-app/ai-nestor/commit/1253e3c53067ac36c7554782eed580f4013b9100))
+* **nestor:** start T3 Desktop with Xpra and support optional CLI mode ([3f5f0dc](https://github.com/vegito-app/ai-nestor/commit/3f5f0dc6b3946ffd081a23202ac9c08044b9dfdc))
+* opt-in bootstrap of bundled Hermes Webapp basic authentication ([e63a404](https://github.com/vegito-app/ai-nestor/commit/e63a4044bef4a4995a446628827ea5c7e7ed9b4a))
+* **ssh-bridge:** add SSH bridge port to docker-compose and update script permissions ([a45395c](https://github.com/vegito-app/ai-nestor/commit/a45395c4a6231dafa78766f8b1361bcd164a16d5))
+* **ssh-bridge:** update SSH bridge image to use new registry path ([6a7ba32](https://github.com/vegito-app/ai-nestor/commit/6a7ba32523cb7d0abc41df4bcebb6e6640d4d9ae))
+
+
+### Bug Fixes
+
+* **ci:** queue main releases to prevent overlapping builds ([ff2935c](https://github.com/vegito-app/ai-nestor/commit/ff2935c92a73bae5de2b3cab1e5c5804f67746a5))
+* **devcontainer:** add host-only CDI initialization script ([2823101](https://github.com/vegito-app/ai-nestor/commit/282310184b07b110d75bd917b035245b20f9b2e6))
+* **devcontainer:** handle containerized remote CLI without host CDI provisioning ([e4099ea](https://github.com/vegito-app/ai-nestor/commit/e4099ea3a1687d915e97011920f5d68cf78526be))
+* preserve running Nestor on CDI failure and avoid printing Compose secrets ([befa31d](https://github.com/vegito-app/ai-nestor/commit/befa31da8ac3ed683a9929ce24061c85d4bd2e6f))
+* **ssh-bridge:** correct keys directory path in SSH bridge script ([ee7009a](https://github.com/vegito-app/ai-nestor/commit/ee7009a90a0ad1f6e34baed7994c1a6c232946de))
+* **ssh-bridge:** corriger le chemin du fichier authorized_keys dans la configuration SSH ([667f476](https://github.com/vegito-app/ai-nestor/commit/667f476aaea202fcc996835672ecef7f3de9f897))
+* **ssh-bridge:** corriger le chemin du fichier authorized_keys et supprimer le port SSH inutilisé ([689c3e9](https://github.com/vegito-app/ai-nestor/commit/689c3e95844d5b79e9f811c5adf779bf497784b0))
+* **ssh-bridge:** rename cache variable for SSH bridge to improve clarity ([df6c32b](https://github.com/vegito-app/ai-nestor/commit/df6c32bf14025908230d7f819901df42fec8d42e))
+
 ### [0.0.9](https://github.com/vegito-app/ai-nestor/compare/v0.0.8...v0.0.9) (2026-12-23)
 
 
