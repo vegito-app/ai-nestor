@@ -4,6 +4,7 @@ ARG TARGETPLATFORM
 
 COPY go.mod go.mod
 COPY go.sum go.sum
+COPY nestor-github nestor-github
 COPY nestor nestor
 
 ARG uid=1000
@@ -50,11 +51,11 @@ RUN set -eu; \
     agent="${HERMES_WEBUI_AGENT_DIR:-$HOME/hermes}"; \
     export PATH="$agent/.venv/bin:$HOME/.local/bin:$PATH"; \
     if [ "$NESTOR_PREBUILD_WEBAPP" = true ] && command -v hermes >/dev/null 2>&1; then \
-        build_home=$(mktemp -d); trap 'rm -rf "$build_home"' EXIT; \
-        HERMES_HOME="$build_home" hermes webapp --build-only; \
-        test -s "${HERMES_WEBAPP_DIST:-$agent/apps/desktop/dist-webapp}/index.html"; \
+    build_home=$(mktemp -d); trap 'rm -rf "$build_home"' EXIT; \
+    HERMES_HOME="$build_home" hermes webapp --build-only; \
+    test -s "${HERMES_WEBAPP_DIST:-$agent/apps/desktop/dist-webapp}/index.html"; \
     else \
-        echo "Hermes Webapp deferred to startup (disabled or CLI unavailable)"; \
+    echo "Hermes Webapp deferred to startup (disabled or CLI unavailable)"; \
     fi
 
 COPY --chown=${uid}:${gid} container-entrypoint.sh /usr/local/bin/nestor-entrypoint.sh
@@ -97,13 +98,13 @@ RUN --network=none --mount=type=bind,from=desktop-debs,target=/mnt/debs \
     sha256sum --strict -c /tmp/desktop.sha256; \
     set --; \
     while read -r hash file; do \
-        case "$file" in ""|*/*|*[!A-Za-z0-9._+-]*) exit 1 ;; esac; \
-        set -- "$@" "/mnt/debs/$file"; \
+    case "$file" in ""|*/*|*[!A-Za-z0-9._+-]*) exit 1 ;; esac; \
+    set -- "$@" "/mnt/debs/$file"; \
     done < /tmp/desktop.sha256; \
     DEBIAN_FRONTEND=noninteractive dpkg --install "$@"; \
     apt-get check; \
     for app in chatgpt t3code; do \
-        test "$(dpkg-query -W -f='${Status}' "$app")" = 'install ok installed'; \
+    test "$(dpkg-query -W -f='${Status}' "$app")" = 'install ok installed'; \
     done
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -112,10 +113,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     gnupg \
     && mkdir -p -m 755 /etc/apt/keyrings \
     && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
-        | tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
+    | tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
     && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
     && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
-        | tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+    | tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
     && apt-get update \
     && apt-get install -y --no-install-recommends gh \
     && rm -rf /var/lib/apt/lists/*

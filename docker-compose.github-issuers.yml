@@ -1,0 +1,44 @@
+# Separate Compose project on the trusted broker host only.
+x-issuer: &issuer
+  image: ${BROKER_IMAGE:?Verified Nestor image with nestor-github}
+  entrypoint: ["/usr/local/bin/nestor-github", "issue"]
+  working_dir: /
+  healthcheck: {disable: true}
+  environment:
+    VAULT_ADDR: ${VAULT_ADDR:?Vault HTTPS origin}
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  ulimits:
+    core: 0
+  restart: unless-stopped
+
+services:
+  ai-nestor:
+    <<: *issuer
+    user: "${AI_UID:?}:${AI_GID:?}"
+    command: [ai-nestor, /input, /output, production-lab]
+    volumes:
+      - type: bind
+        source: /run/github-input-ai-nestor
+        target: /input
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /run/github-output-ai-nestor
+        target: /output
+        bind: {create_host_path: false}
+  metrics-collector:
+    <<: *issuer
+    user: "${METRICS_UID:?}:${METRICS_GID:?}"
+    command: [metrics-collector, /input, /output]
+    volumes:
+      - type: bind
+        source: /run/github-input-metrics-collector
+        target: /input
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: /run/github-output-metrics-collector
+        target: /output
+        bind: {create_host_path: false}
